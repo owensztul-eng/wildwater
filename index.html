@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wildwater 3D · Fly Fishing</title>
-<meta name=description content="Cast a fly on four American rivers, upgrade your rod and land all 12 species in Wildwater.">
+<meta name=description content="Run a fly fishing company, hire a crew, fish four American rivers and drive to market in Wildwater 3D.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#163941;color:ivory;font:15px system-ui;user-select:none;overflow:hidden}canvas{width:100%;height:100dvh;display:block;touch-action:none}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{position:absolute;left:0;right:0;padding:20px;pointer-events:none}header>* ,footer>*{pointer-events:auto}header{top:0;background:linear-gradient(#092d4290,transparent)}footer{bottom:0;background:linear-gradient(transparent,#071b24aa)}
 button,.glass{border:1px solid #ffffff30;border-radius:15px;background:#102f35eb;color:ivory;padding:13px 16px;font:600 14px system-ui;box-shadow:0 5px 14px #1232}button{cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.14)}button:disabled{opacity:.5;cursor:default}h1,h2,h3{font:bold 28px Georgia;margin:0}h1{font-style:italic;text-shadow:0 2px 6px #2145}h3{font-size:20px}small{display:block;font-size:12px;font-weight:500;margin-top:5px}b{color:#ffdb8a}#river{position:absolute;top:88px;left:20px;text-align:left}#river b,.label{font:bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}#river h3{margin-top:4px}#weather{position:absolute;right:22px;top:95px;text-shadow:0 1px 5px #142e36;text-align:right}
@@ -40,7 +40,7 @@ body.locked>:not(#gate){display:none!important}
 <div id="warning" role="alert"></div>
 </form>
 <canvas id=water aria-label="Tap a ripple to aim"></canvas>
-<header><h1>Wildwater</h1><div class=row><div class=glass id=stats></div><button onclick="customize()">Angler</button><button onclick="help()" aria-label="How to play">?</button></div></header>
+<header><button id=homeLink onclick="companyHome()"><h1>Wildwater</h1><small>⌂ Home</small></button><div class=row><div class=glass id=stats></div><button onclick="customize()">Angler</button><button onclick="help()" aria-label="How to play">?</button></div></header>
 <button id=river onclick="travel()"></button><div id=weather></div>
 <div id="pad" aria-label="Movement joystick"><i></i></div><div id="guide">WASD · Move　 Drag · Look　 R · Recenter</div><footer><div class=row><button onclick="flies()"><svg viewBox="0 0 26 26"><path d="M14 3v16a5 5 0 0 1-10 0l3 2M8 8l12 8M8 16l12-8M11 5l6 14"/></svg><span id=fly></span></button><button onclick="travel()"><svg viewBox="0 0 26 26"><path d="M2 6l7-3 8 3 7-3v17l-7 3-8-3-7 3zM9 3v17M17 6v17"/></svg>Travel</button></div>
 <div class=row><button onclick="shop()"><svg viewBox="0 0 26 26"><path d="M2 24L21 3q5 8 0 16l-3-3"/><circle cx="10" cy="19" r="4"/></svg>Gear</button><button onclick="logbook()"><svg viewBox="0 0 26 26"><rect x="4" y="3" width="18" height="20" rx="3"/><path d="M9 3v20M13 9h5M13 14h4"/></svg>Logbook</button></div></footer>
@@ -65,6 +65,57 @@ body.locked>:not(#gate){display:none!important}
 </style>
 <button id= cooler onclick="openCooler()">Cooler</button>
 <div id=driveHUD><div id=dash class=glass><b id=roadName></b><div id=trip></div><div class=track><i id=bar></i></div><div id=hint></div></div><button id=return onclick="endDrive()">Return to river</button><div id=steer><button data-key=KeyA aria-label="Steer left">◀</button><button data-key=KeyD aria-label="Steer right">▶</button></div><div id=gas><button data-key=KeyS aria-label="Brake">▼</button><button data-key=KeyW aria-label="Accelerate">▲</button></div></div>
+
+<style>
+#hq{display:none}
+body.office>:not(#hq):not(#water):not(#notice){display:none!important}
+.office #hq{display:flex;position:absolute;inset:0;background:linear-gradient(90deg,#0a262c48,transparent 42%,#082a3199),linear-gradient(0deg,#0825289e,transparent 37%);align-items:center;justify-content:flex-end;padding:3vw}
+#notice{z-index:6;pointer-events:none}
+#desk{width:min(510px,53vw);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:23px;background:#f7f4e9;color:#173e39;box-shadow:0 18px 80px #031e2680}
+#deskTop{background:#123c3a;color:#fff9e7;padding:19px 22px 0}
+#deskTop h2{font-size:clamp(20px,2.4vw,29px);overflow-wrap:anywhere}
+#deskTop small,.overline{font-size:10px;text-transform:uppercase;letter-spacing:1.8px;font-weight:800;color:#a9d6c8;margin:0 0 6px}
+#cash{white-space:nowrap;font-size:18px}
+#tabs{display:flex;justify-content:space-between;margin-top:14px;gap:4px}
+#tabs button,#pencil{background:transparent;border:0;box-shadow:none;color:#c8ded6;font:650 14px system-ui;padding:10px 3px;border-radius:0;border-bottom:3px solid transparent}
+#tabs .selected{color:#ffda89;border-bottom-color:#ffda89}
+#deskBody{padding:17px 22px;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+#deskBody small{color:#526f66;font-size:13px;line-height:1.45}
+#deskBody h3{font-size:21px;margin:4px 0}
+#deskBody .overline{color:#477565;margin:14px 0 6px}
+#deskBody .overline:first-child{margin-top:0}
+#deskBody .line{padding:12px 0;border-bottom:1px solid #163c341e;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#deskBody strong{font-size:15px}
+#deskBody button{padding:11px 14px;font-size:13px;border-radius:11px;box-shadow:none;white-space:nowrap}
+#deskBody button:disabled{opacity:.65}
+#deskBody button.alt{color:#205748;background:#dfebe3}
+#deskBody .rank{color:#22624f;font-size:12px;font-weight:750;white-space:nowrap;text-align:right}
+#deskBody .rank span{display:block;letter-spacing:2px;color:#378d73}
+#deskBody .track{height:6px;background:#d7e2d7}
+#deskBody .track i{background:#32846c}
+#deskBody .summary{display:flex;justify-content:space-between;text-align:center;background:#e4ecdf;padding:15px;border-radius:14px;margin:12px 0}
+#deskBody .summary strong{font:bold 22px Georgia;display:block}
+#deskBody .summary small{font-size:11px}
+#deskBody .groups{display:flex;gap:6px;margin:0 0 10px}
+#deskBody .groups button{flex:1}
+#launch{padding:12px 22px 21px}
+#brand{position:absolute;left:4vw;top:7vh;text-shadow:0 3px 20px #132c39a8}
+#brand h1{font-size:clamp(36px,6.6vw,100px);letter-spacing:-.055em}
+#brand span{font-weight:700;font-size:12px;letter-spacing:.33em;text-transform:uppercase}
+#rename{display:flex;gap:6px;padding-bottom:10px}
+#rename input{width:100%;min-width:0;font-size:16px;padding:9px;border:1px solid #b7caba;border-radius:8px;user-select:text}
+#homeLink{background:none;padding:0;border:none;box-shadow:none}
+#homeLink small{font:600 11px system-ui;letter-spacing:1px}
+@media(max-width:780px){.office #hq{justify-content:center;padding:12px;align-items:center}#desk{width:min(470px,100%);max-height:95dvh}#brand{display:none}#deskTop{padding:15px 15px 0}#deskBody{padding:14px 15px}#tabs button{font-size:12px}#deskBody button{padding:10px}#launch{padding:8px 14px 15px}#homeLink h1{display:none}#homeLink small{font-size:13px;margin:0}#homeLink{background:#102f35eb;padding:9px;border-radius:10px}}
+@media(max-height:540px){#desk{width:min(530px,96vw);max-height:96dvh}#brand{display:none}.office #hq{padding:5px;justify-content:center}#deskTop small{display:none}#tabs{margin-top:0}#deskTop{padding-top:6px}#launch{padding:5px 12px 10px}#launch button{padding:8px}}
+</style>
+<section id="hq" aria-label="Company home">
+<div id="brand"><h1>Wildwater</h1><span>Fly Fishing Company</span></div>
+<div id="desk">
+<div id="deskTop"><small>Company headquarters</small><div class=row><h2 id="business"></h2><b id="cash"></b></div><nav id="tabs" aria-label="Company"></nav></div>
+<div id="deskBody"></div>
+<div id="launch"><button class=gold onclick="leaveHQ()">Go fishing →</button></div>
+</div></section>
 
 <script>
 const $=id=>document.getElementById(id),panel=$('panel'),btn=$('cast'),meter=$('meter'),canvas=$('water')
@@ -98,10 +149,9 @@ function travel(){show('Choose a river','<p>Travel is free. Explore all four sta
 function pools(i){show(rivers[i][1],'<p>Choose your fishing spot</p>'+rivers[i][3].split('|').map((p,j)=>item(p+' · Lv. '+levels[j],(level()<levels[j]?'Locked · ':'')+['Gentle current','Faster current','Trophy water'][j],'go('+i+','+j+')',s.region===i&&s.pool===j,level()<levels[j])).join('')+item('← All rivers','Travel','travel()'))}
 function go(i,j){s.region=i;s.pool=j;panel.close();hud();paint();msg(pool())}
 function flies(){show('Fly box','<p>Choose a fly to attract its preferred species.</p>'+fliesList.map((f,i)=>item(f,area()[4].filter(n=>fish[n][3]===i).map(n=>fish[n][0]).join(', ')||'No preferred species here','s.fly='+i+';hud();panel.close()',s.fly===i)).join(''))}
-function shop(){show('Rod workshop','<p>'+s.coins+' coins available</p>'+gear.map((g,i)=>{let [name,desc]=g.split('|'),n=s.gear[i];return item(name+' · Rank '+(n+1)+'/5',desc+' · '+(n===4?'Max rank':costs[n]+' coins'),'buy('+i+')',false,n===4||costs[n]>s.coins)}).join(''))}
-function buy(i){let cost=costs[s.gear[i]];if(s.coins>=cost){s.coins-=cost;s.gear[i]++;hud();shop()}}
+function shop(){category=0;companyHome(2)}
 function logbook(){show('Logbook','<p>'+s.total+' landed · '+Object.keys(s.book).length+'/12 species</p>'+fish.map((f,i)=>'<p><b>'+f[0]+'</b> · '+(s.book[i]?s.book[i].best+' lb best · '+s.book[i].count+' caught':'Undiscovered')+'<small>'+rivers.filter(r=>r[4].includes(i)).map(r=>r[0]).join(', ')+' · '+fliesList[f[3]]+'</small></p>').join(''))}
-function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Tap a ripple to aim. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Keep three catches to fill your cooler. Drive a mile to the fish market for bonus coins. Use W to accelerate, S to brake and A/D to steer.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
+function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Tap a ripple to aim. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Fill your cooler by keeping catches or hiring an angler. Open Home to manage your company and view equipped upgrades. Drive a mile to the fish market for bonus coins. Use W to accelerate, S to brake and A/D to steer.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
 const gl=canvas.getContext('webgl',{antialias:true,alpha:true})
 if(!gl)throw Error('WebGL unavailable')
 const program=gl.createProgram()
@@ -354,7 +404,7 @@ function draw(){
  if(driving)return renderDrive()
  let a=editor?0:yaw,b=editor?.09:pitch
  F=[sin(a)*cos(b),-sin(b),-cos(a)*cos(b)];R=[cos(a),0,sin(a)];U=[sin(a)*sin(b),cos(b),-cos(a)*sin(b)]
- let distance=editor?Math.max(2.54,2.35*h/w):zoom,shift=editor?0:Math.min(.96,w/h*.75)
+ let distance=editor?Math.max(2.54,2.35*h/w):zoom,shift=editor?0:office?w/h*1.27:Math.min(.96,w/h*.75)
  eye=[px+shift*R[0]-distance*F[0],bank(pz)+(editor?1:1.34)-distance*F[1],pz+shift*R[2]-distance*F[2]]
  if(mode==='fight'){
  updateFish()
@@ -380,14 +430,125 @@ function draw(){
  gl.bindBuffer(gl.ARRAY_BUFFER,motion);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);renderBuffer(motion,data.length/6)
  if(editor&&$('preview')){let p=$('preview'),g=p.getContext('2d'),l=Math.min(canvas.width,canvas.height);g.fillStyle='#98bbc0';g.fillRect(0,0,400,420);g.drawImage(canvas,(canvas.width-l)/2,(canvas.height-l)/2,l,l,0,0,400,420)}
 }
-const capacity=3,mile=1609.344,routes=['Red Rock Road','Glacier Highway','Catskill Parkway','Sierra Pass']
+const mile=1609.344,routes=['Red Rock Road','Glacier Highway','Catskill Parkway','Sierra Pass']
 s.cooler??=[];s.trips??=0
 let driving=false,distanceM=0,speed=0,lateral=0,steering=0,trail=[],chunks=[],controls={},touchKeys={},braking=false
+const co=s.company??={name:'Wildwater Outfitters',crew:[false,false,false],kit:[0,0,0,0],fees:0,sales:0,staffFish:0,auto:false,guideTime:0,fishTime:0,haulTime:0}
+let capacity=3+co.kit[2],office=false,page=0,category=0,editingName=false
+const workers=[
+ ['Maya · River guide',80,'Leads guided trips. Earn 20 coins every minute.'],
+ ['Finn · Staff angler',155,'Keeps one local fish every 90 seconds if there’s room. Your personal records stay separate.'],
+ ['June · Delivery driver',230,'Can sell full coolers automatically for 85% of market value. Switch off auto delivery to drive yourself.']
+]
+const equipment=['Rod blank','Fly reel','Fly line','Leader & tippet','Engine','All-terrain tires','Cooler capacity','Insulation']
+const groups=['Fly rod','Truck','Cooler']
+const levelsOf=i=>i<4?s.gear[i]:co.kit[i-4]
+function rating(i,n){
+ return [n?'+'+(n*5)+' reeling power':'Standard reeling power',n?'−'+(n*4)+' tension per second':'Standard drag','Green zone '+(22+n*5)+'%',n?'+'+(n*.4).toFixed(1)+' seconds to hook':'Standard hook window',Math.round((25+n*3)*2.23694)+' mph top speed · '+(n?'faster acceleration':'stock engine'),'Shoulder speed '+Math.round((10+n*2)*2.23694)+' mph · '+(n?'better grip':'stock tires'),(3+n)+' fish per load',n?'+'+(n*15)+'% fish sale value':'Standard fish sale value'][i]
+}
+function costOf(i){return costs[levelsOf(i)]}
+function buyGear(i){
+ let n=levelsOf(i),price=costOf(i)
+ if(n>=4||s.coins<price)return
+ s.coins-=price
+ if(i<4)s.gear[i]++;else co.kit[i-4]++
+ capacity=3+co.kit[2];if(s.cooler.length<capacity)co.haulTime=0
+ hud();renderHQ(true);msg(equipment[i]+' upgraded and equipped')
+}
+function hire(i){
+ if(co.crew[i]||s.coins<workers[i][1])return
+ s.coins-=workers[i][1];co.crew[i]=true;hud();renderHQ(true);msg(workers[i][0].split(' ')[0]+' joined your team')
+}
+function flipDriver(){if(!co.crew[2])return;co.auto=!co.auto;co.haulTime=0;hud();renderHQ(true)}
+function saveCompany(e){
+ e.preventDefault();let name=$('newName').value.trim();if(!name)return
+ co.name=name;editingName=false;hud();renderHQ()
+}
+function deskTab(i){editingName=false;page=i;renderHQ()}
+function companyHome(i=0){
+ if(mode!=='idle'||driving||panel.open)return msg('Finish your cast first')
+ office=true;keys={};joy=[0,0];drag=null;held=false
+ document.body.classList.add('office');deskTab(i);draw()
+}
+function leaveHQ(){
+ office=false;editingName=false;keys={};held=false;document.body.classList.remove('office');draw();canvas.focus()
+}
+function deskLine(title,detail,action){return '<div class=line><div><strong>'+title+'</strong><small>'+detail+'</small></div>'+action+'</div>'}
+function deskButton(label,action,disabled=false,alt=false){
+ return '<button '+(disabled?'disabled ':'')+'class="'+(alt?'alt':'')+'" onclick="'+action+'">'+label+'</button>'
+}
+function jobStatus(i){
+ if(!co.crew[i])return ''
+ if(i===0)return 'Next booking in '+Math.ceil(60-co.guideTime)+'s'
+ if(i===1)return s.cooler.length===capacity?'Waiting for cooler space':'Next catch in '+Math.ceil(90-co.fishTime)+'s'
+ return !co.auto?'Manual deliveries':s.cooler.length<capacity?'Waiting for a full cooler':'Selling in '+Math.ceil(30-co.haulTime)+'s'
+}
+function renderHQ(keep=false){
+ if(!office)return
+ let target=$('deskBody'),scroll=keep?target.scrollTop:0
+ $('business').textContent=co.name;$('cash').textContent='◉ '+s.coins.toLocaleString()
+ $('tabs').innerHTML=['Home','Staff','Upgrades','Equipped'].map((v,i)=>'<button aria-pressed="'+(page===i)+'" class="'+(page===i?'selected':'')+'" onclick="deskTab('+i+')">'+v+'</button>').join('')
+ let body='',full=s.cooler.length===capacity
+ if(page===0){
+ body='<div class=row><div><div class=overline>'+area()[0]+' · Level '+level()+'</div><h3>'+area()[1]+'</h3></div>'+deskButton('Rename','editingName=!editingName;renderHQ()',false,true)+'</div>'
+ if(editingName)body+='<form id=rename onsubmit="saveCompany(event)"><input id=newName aria-label="Company name" required maxlength=26><button>Save</button></form>'
+ body+='<div class=summary>'+[[co.crew.filter(Boolean).length+'/3','Staff'],[s.total,'Your catches'],[s.trips,'Deliveries']].map(([n,l])=>'<div><strong>'+n+'</strong><small>'+l+'</small></div>').join('')+'</div>'
+ body+='<div class=row><strong>Cooler · '+s.cooler.length+' / '+capacity+'</strong><strong>'+(s.cooler.length?valueOfCatch():0)+' coins</strong></div><div class=track><i style="width:'+100*s.cooler.length/capacity+'%"></i></div>'
+ if(full)body+=deskLine('Market run',co.auto?'<span id=job2>'+jobStatus(2)+'</span>':'Drive a mile to sell your load.',deskButton('Drive now','leaveHQ();startDrive()'))
+ else body+='<small>Fill your cooler to unlock the market drive.</small>'
+ body+=deskLine('Crew operations',co.crew.some(Boolean)?co.crew.filter(Boolean).length+' hired · '+co.staffFish+' staff catches':'Hire a guide to start earning booking fees.',deskButton('Manage','deskTab(1)'))
+ body+=deskLine('Company earnings','Bookings ◉ '+co.fees+' · Sales ◉ '+co.sales,'<strong>◉ '+(co.fees+co.sales)+'</strong>')
+ }else if(page===1){
+ body='<div class=overline>Hiring board</div><small>Pay once to hire. Staff work while the game is open and visible. Catches and sales pause during casts and drives.</small>'
+ workers.forEach(([name,price,detail],i)=>{
+ let hired=co.crew[i]
+ body+=deskLine(name,detail+(hired?'<small id=job'+i+'>'+jobStatus(i)+'</small>':''),hired?(i===2?deskButton(co.auto?'Auto on':'Auto off','flipDriver()',false,true):'<span class=rank>Hired ✓</span>'):deskButton('Hire · '+price,'hire('+i+')',s.coins<price))
+ })
+ body+='<small>Driver trips take 30 seconds once the cooler fills. Turn on auto delivery to begin.</small>'
+ }else{
+ if(page===2)body='<div class=groups>'+groups.map((name,i)=>deskButton(name,'category='+i+';renderHQ()',false,category!==i)).join('')+'</div><small>Each purchase equips the new part immediately. Prices are in coins.</small>'
+ else body='<div class=overline>Current setup</div><small>'+fliesList[s.fly]+' equipped · '+pool()+'</small>'
+ groups.forEach((name,g)=>{
+ if(page===2&&category!==g)return
+ if(page===3)body+='<div class=overline>'+name+'</div>'
+ for(let i of [[0,1,2,3],[4,5],[6,7]][g]){
+ let n=levelsOf(i),max=n>=4
+ let status='<div class=rank>Rank '+(n+1)+' / 5<span>'+'●'.repeat(n+1)+'○'.repeat(4-n)+'</span></div>'
+ body+=deskLine(equipment[i]+(page===2?' · '+(n+1)+'/5':''),page===3||max?rating(i,n):'Next · '+rating(i,n+1),page===3?status:deskButton(max?'Max rank':'↑ '+costOf(i),'buyGear('+i+')',max||s.coins<costOf(i)))
+ }
+ })
+ }
+ target.innerHTML=body;target.scrollTop=scroll
+ if(editingName&&$('newName')){$('newName').value=co.name;$('newName').select()}
+}
+function companyTick(){
+ if(!running||document.hidden)return
+ let changed=false
+ if(co.crew[0]&&++co.guideTime>=60){
+ co.guideTime=0;s.coins+=20;co.fees+=20;changed=true
+ }
+ if(!driving&&!panel.open&&mode==='idle'){
+ if(co.crew[1]&&s.cooler.length<capacity&&++co.fishTime>=90){
+ let choices=area()[4].slice(0,2+s.pool),n=choices[Math.floor(Math.random()*choices.length)],f=fish[n]
+ s.cooler.push({fish:n,lb:+(f[1]+Math.random()*(f[2]-f[1])*.65).toFixed(1),river:area()[1]+' · Finn'})
+ co.staffFish++;co.fishTime=0;changed=true;msg('Finn kept a '+f[0])
+ }
+ if(co.crew[2]&&co.auto&&s.cooler.length===capacity&&++co.haulTime>=30){
+ let pay=Math.round(valueOfCatch()*.85)
+ co.sales+=pay;s.coins+=pay;s.trips++;s.cooler=[];co.haulTime=0;changed=true;msg('June sold the load · +'+pay+' coins')
+ }
+ }
+ if(changed){hud();if(!editingName)renderHQ(true);else $('cash').textContent='◉ '+s.coins}
+ for(let i=0;i<3;i++)if($('job'+i))$('job'+i).textContent=jobStatus(i)
+}
+setInterval(companyTick,1000)
+window.addEventListener('pagehide',()=>{if(running)hud()})
+
 function coolerHud(){
  $('cooler').textContent=s.cooler.length===capacity?'Cooler full · Drive ›':'Cooler  '+s.cooler.length+' / '+capacity
  $('cooler').classList.toggle('ready',s.cooler.length===capacity)
 }
-function valueOfCatch(){return 30+Math.round(s.cooler.reduce((sum,f)=>sum+f.lb*5,0))}
+function valueOfCatch(){return 30+Math.round(s.cooler.reduce((sum,f)=>sum+f.lb*5,0)*(1+.15*co.kit[3]))}
 function keepCatch(){
  if(s.cooler.length>=capacity)return
  s.cooler.push({fish:id,lb:weight,river:area()[1]});hud()
@@ -398,7 +559,7 @@ function openCooler(){
  let full=s.cooler.length===capacity
  show(full?'Your cooler is full':'Fish cooler', '<p>'+s.cooler.length+' of '+capacity+' fish · '+s.trips+' trips completed</p>'+
  s.cooler.map(f=>'<p class=row><b>'+fish[f.fish][0]+'<small>'+f.river+'</small></b>'+f.lb+' lb</p>').join('')+
- (full?'<p>Take the pickup along '+routes[s.region]+' to sell your catch for <b>'+valueOfCatch()+' bonus coins</b>. Drive with W/S and steer with A/D or use the arrows on screen.</p><button class=gold onclick="startDrive()">Drive to market · 1 mile</button>':'<p>Choose Keep after a catch. Fill all three slots to unlock a one-mile drive through '+area()[0]+'.</p>')+'<button class=item onclick="panel.close()">Back to fishing</button>')
+ (full?'<p>Take the pickup along '+routes[s.region]+' to sell your catch for <b>'+valueOfCatch()+' bonus coins</b>. Drive with W/S and steer with A/D or use the arrows on screen.</p><button class=gold onclick="startDrive()">Drive to market · 1 mile</button>':'<p>Choose Keep after a catch. Fill all slots to unlock a one-mile drive through '+area()[0]+'.</p>')+'<button class=item onclick="panel.close()">Back to fishing</button>')
 }
 function oval(x,y,z,a,b,c,color,n=12,m=7){
  let base=rgb(color),p=(i,j)=>{
@@ -505,8 +666,8 @@ function pickup(){
  box(0,1.25,2.442,.34,.066,.04,black)
  box(0,.49,2.45,2.07,.16,.15,metal)
  box(0,.645,2.444,.47,.15,.02,'#f4dfa0')
- box(-.24,1.18,1.47,1.01,.56,.71,'#347ea5');box(-.24,1.73,1.47,1.05,.105,.74,'#efe9d5')
- for(let j of [-1,1])box(-.24+j*.31,1.6,1.83,.081,.16,.04,black)
+ let width=1.01+.139*co.kit[2];box(0,1.18,1.47,width,.56,.71,['#347ea5','#197872','#c17639','#723c36','#214368'][co.kit[3]]);box(0,1.73,1.47,width+.04,.105,.74,'#efe9d5')
+ for(let j of [-1,1])box(j*.31,1.6,1.83,.081,.16,.04,black)
  ox=oy=oz=angle=0
 }
 function renderDrive(){
@@ -530,10 +691,10 @@ function drive(dt){
  braking=down('KeyS','ArrowDown','Space')
  let gas=down('KeyW','ArrowUp'),wheel=Number(down('KeyD','ArrowRight'))-Number(down('KeyA','ArrowLeft'))
  steering+=(wheel-steering)*Math.min(1,dt*7)
- let speedLimit=Math.abs(lateral)>3.85?10:25
- speed=clamp(speed+dt*(braking?-14:speed>speedLimit?-9:gas?6:-2.6),0,25)
+ let topSpeed=25+3*co.kit[0],speedLimit=Math.abs(lateral)>3.85?10+2*co.kit[1]:topSpeed
+ speed=clamp(speed+dt*(braking?-14:speed>speedLimit?-9:gas?6+co.kit[0]:-2.6),0,topSpeed)
  let next=Math.min(mile,distanceM+speed*dt)
- lateral=clamp(lateral+steering*(next-distanceM)*.29-speed*.44*(direction(next)-direction(distanceM)),-4.6,4.6)
+ lateral=clamp(lateral+steering*(next-distanceM)*.29-speed*(.44-.06*co.kit[1])*(direction(next)-direction(distanceM)),-4.6,4.6)
  distanceM=next
  $('trip').textContent=Math.round(speed*2.23694)+' mph　·　'+(distanceM< mile?Math.min(.99,distanceM/mile).toFixed(2):'1.00')+' / 1.00 mi'
  $('bar').style.width=distanceM/mile*100+'%'
@@ -547,8 +708,8 @@ function endDrive(arrived=false){
  for(let [buf] of chunks.values())gl.deleteBuffer(buf)
  chunks.clear();draw()
  if(!arrived){msg('Cooler saved · Trip restarts at the river');return}
- let reward=valueOfCatch();s.trips++;s.coins+=reward;s.cooler=[];hud()
- show('Fish market','<p>'+routes[s.region]+' · 1.00 mile complete</p><h3>+'+reward+' coins</h3><p>You sold three fish. Your cooler is empty and ready for the next trip.</p><button class=gold onclick="panel.close()">Back to '+area()[1]+'</button>')
+ let reward=valueOfCatch();s.trips++;s.coins+=reward;co.sales+=reward;co.haulTime=0;s.cooler=[];hud()
+ show('Fish market','<p>'+routes[s.region]+' · 1.00 mile complete</p><h3>+'+reward+' coins</h3><p>You sold your catch. Your cooler is empty and ready for the next trip.</p><button class=gold onclick="panel.close()">Back to '+area()[1]+'</button>')
 }
 for(let button of document.querySelectorAll('[data-key]')){
  let k=button.dataset.key
@@ -593,7 +754,7 @@ if(first)s.book[id]={best:0,count:0}
 s.book[id].count++;s.book[id].best=Math.max(s.book[id].best,weight);s.coins+=coins;s.xp+=xp;s.total++;hud();reset()
 let art='<svg viewBox="0 0 340 145"><defs><linearGradient id="scales" x2="0" y2="1"><stop stop-color="#354d46"/><stop offset=".55" stop-color="'+fish[id][4]+'"/><stop offset="1" stop-color="#eae2cc"/></linearGradient></defs><ellipse cx="170" cy="128" rx="115" ry="7" fill="#dce3d6"/><path fill="#50675a" d="M93 75L22 42 36 77 22 111 91 85M135 48L181 15 208 48M141 99L161 125 181 98"/><path fill="url(#scales)" stroke="#3d5149" stroke-width="2" d="M65 79Q155 23 241 45Q290 50 319 77L298 84 315 89Q280 109 210 110Q135 112 65 86Z"/><path d="M262 55Q238 81 265 103M240 85Q194 87 215 105Z" fill="#506354"/><circle cx="281" cy="68" r="7" fill="#ffdc91"/><circle cx="281" cy="68" r="4"/>'
 for(let i=0;i<36;i++)art+='<circle cx="'+(117+i*37%122)+'" cy="'+(60+i*13%27)+'" r="'+(1+i%3*.5)+'" fill="#273c35" opacity=".65"/>'
-show(fish[id][0],art+'</svg><center><h2>'+weight+' lb</h2><p>'+(first?'New species!':record?'Personal best!':'Fish landed')+' · '+pool()+'</p><h3>+'+coins+' coins　+'+xp+' XP</h3><p>'+(old<level()?'Level '+level()+' reached! ':'')+(old<level()&&levels.includes(level())?'New spots unlocked!':'')+(first&&Object.keys(s.book).length===12?' All species discovered!':'')+'</p></center><div id=choices><button onclick="panel.close()">Release</button>'+(s.cooler.length<capacity?'<button class=gold onclick="keepCatch()">Keep · '+(s.cooler.length+1)+' / 3</button>':'<button class=gold onclick="openCooler()">Release & drive</button>')+'</div>')
+show(fish[id][0],art+'</svg><center><h2>'+weight+' lb</h2><p>'+(first?'New species!':record?'Personal best!':'Fish landed')+' · '+pool()+'</p><h3>+'+coins+' coins　+'+xp+' XP</h3><p>'+(old<level()?'Level '+level()+' reached! ':'')+(old<level()&&levels.includes(level())?'New spots unlocked!':'')+(first&&Object.keys(s.book).length===12?' All species discovered!':'')+'</p></center><div id=choices><button onclick="panel.close()">Release</button>'+(s.cooler.length<capacity?'<button class=gold onclick="keepCatch()">Keep · '+(s.cooler.length+1)+' / '+capacity+'</button>':'<button class=gold onclick="openCooler()">Release & drive</button>')+'</div>')
 }
 function lose(reason){reset();msg(reason)}
 function tick(dt){
@@ -644,6 +805,8 @@ function target(e){
 }
 window.onkeydown=e=>{
  if(!running||panel.open)return
+ if(office){if(e.code==='Escape')leaveHQ();return}
+ if(!driving&&e.code==='KeyH'){companyHome();return}
  keys[e.code]=true
  if(driving){e.preventDefault();if(e.code==='Escape')endDrive();return}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}
@@ -674,7 +837,7 @@ pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
 let last=performance.now()
 function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now
- if(driving){time+=dt;drive(dt)}else if(!panel.open){move(dt);tick(dt);draw()}else if(editor)draw()
+ if(office){time+=dt;draw()}else if(driving){time+=dt;drive(dt)}else if(!panel.open){move(dt);tick(dt);draw()}else if(editor)draw()
  requestAnimationFrame(loop)
 }
 window.onresize=()=>{if(running){resize();draw()}}
@@ -691,7 +854,7 @@ $('gate').onsubmit=async e=>{
  }
  if(running)return
  p.blur();document.body.classList.remove('locked');running=true
- paint();hud();reset();move(0);draw();last=performance.now();requestAnimationFrame(loop)
+ paint();hud();reset();move(0);companyHome();last=performance.now();requestAnimationFrame(loop)
  }catch(err){running=false;document.body.classList.add('locked');$('warning').textContent='Unable to start. Open this file in Safari.';console.error(err)}
 }
 $('pass').oninput=()=>$('warning').textContent=''
