@@ -189,10 +189,12 @@ varying vec3 tint,world;
 varying float depth;
 uniform float clock,roadMode,biome,shade;
 uniform vec3 mist,riverTint;
+uniform sampler2D art;
 float hash2(vec2 p){vec3 v=fract(p.xyx*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),u.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.,1.)),u.x),u.y);}
 void main(){
 vec3 c=tint;
+if(tint.r < -1.5){gl_FragColor=vec4(mix(texture2D(art,tint.gb).rgb,mist,smoothstep(30.,200.,depth)),1.);return;}
 if(c.r>1.5){
  c.r-=2.;
  vec2 plane=vec2(world.x*.71+world.z,world.y);
@@ -862,8 +864,8 @@ function renderDrive(){
  let d=distanceM,a=direction(d+3)+steering*.024,b=.139-Math.atan((heightAt(d+9)-heightAt(d-9))/18)
  num('roadMode',1);num('biome',s.region);num('shade',ease((5-portal(d))/12))
  let high=ease((d-1545)/44)
- a+=turn*pi/2;b+=high*.57
- let cam=pos(d,lateral,3.16+high*7.4),range=Math.max(8.9,5.65*h/w)
+ let arrival=ease(turn)*ease((lateral-5)/12);a+=turn*pi/2;b+=high*.57-arrival*.395
+ let cam=pos(d,lateral,3.16+high*7.4-arrival*5.05),range=Math.max(8.9+arrival*2.15,5.65*h/w)
  cam[0]-=range*sin(a);cam[2]+=range*cos(a)
  cam[1]+=heightAt(d-range)-heightAt(d)
  vec('eye',cam);vec('forward',[sin(a)*cos(b),-sin(b),-cos(a)*cos(b)]);vec('right',[cos(a),0,sin(a)]);vec('up',[sin(a)*sin(b),cos(b),-cos(a)*sin(b)])
@@ -879,7 +881,7 @@ function startDrive(){
  if(!s.cooler.length||driving)return
  panel.close();keys={};touchKeys={};drag=null;joy=[0,0];held=false;driving=true;distanceM=speed=steering=0;lateral=1.91;initTraffic()
  document.body.classList.add('driving');$('roadName').textContent=routes[s.region]+' · '+area()[0]
- canvas.style.background='linear-gradient('+area()[5].split(' ')[0]+',#e7ddc9 43%,#b0bcb9)';segment=makeRoute();drive(0)
+ canvas.style.background='linear-gradient('+area()[5].split(' ')[0]+',#e7ddc9 43%,#b0bcb9)';paintShop();segment=makeRoute();drive(0)
 }
 // Road coordinates are signed metres along and across the route.
 const junctions=[120,596,1096,1456],dock=1610
@@ -988,6 +990,190 @@ function drawSignal(j){
  clearLocal()
  }
 }
+// Original storefront graphics. The same atlas supplies the window interiors,
+// the receiving room, the sign lettering and the lane paint.
+const shopTexture=gl.createTexture()
+function paintShop(){
+ const tex=document.createElement('canvas');tex.width=2048;tex.height=1024
+ const g=tex.getContext('2d')
+ let seed=786,random=()=>((seed=seed*16807%2147483647)/2147483647)
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function label(text,x,y,size,col,max,font='Arial'){
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.font='bold '+size+'px '+font;g.fillText(text,x,y,max)
+ }
+ function stroke(x,y,X,Y,c,width){g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+ function ellipse(x,y,a,b,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()}
+ function salmon(x,y,k){
+ g.save();g.translate(x,y);g.scale(k,k)
+ let grad=g.createLinearGradient(0,-42,0,42)
+ ;['#16444b','#5a827a','#e49a79','#f4ebcf'].forEach((c,i)=>grad.addColorStop(i/3,c))
+ g.fillStyle=grad;g.strokeStyle='#f8e3ab';g.lineWidth=3;g.beginPath()
+ g.moveTo(-96,-6);g.bezierCurveTo(-42,-36,40,-58,99,-4);g.lineTo(84,1);g.lineTo(97,7);g.bezierCurveTo(54,48,-39,37,-96,7);g.lineTo(-136,37);g.lineTo(-127,0);g.lineTo(-136,-34);g.closePath();g.fill();g.stroke()
+ ellipse(69,-9,6,6,'#13282b')
+ for(let i=0;i<28;i++)ellipse(-58+random()*100,-4-random()*15,2.1,2,'#183738')
+ g.restore()
+ }
+ const cream='#fff0cd',gold='#f0be63',navy='#0d3439'
+ rect(0,0,2048,1024,navy)
+ for(let i=0;i<13;i++)rect(0,i*24,2048,1,'#ffffff15')
+ g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(13,13,2022,294)
+ for(let x of [162,1886]){ellipse(x,160,114,114,gold);ellipse(x,160,108,108,'#194b4c');salmon(x+13,160,.82)}
+ label('FISH MARKET',1024,125,183,cream,1380,'Georgia')
+ label(['G R E E N   R I V E R','K E N A I   R I V E R','B E A V E R K I L L','U P P E R   S A C R A M E N T O'][s.region],1024,253,45,gold,1220)
+ rect(0,320,1024,186,'#193b3f');label('↓   RECEIVING   01',512,413,98,cream,942)
+ rect(1024,320,512,186,'#144847');label('FRESH   •   DAILY',1280,414,59,cream,467)
+ rect(1536,320,512,186,'#41494c');label('LOADING',1792,416,94,'#ffda63',475)
+ for(let i=0;i<2;i++){
+ let x=i*1024,grad=g.createLinearGradient(0,512,0,1024)
+ grad.addColorStop(0,i?'#14242b':'#37302a');grad.addColorStop(1,i?'#627880':'#c18b53');rect(x,512,1024,512,grad)
+ for(let y=587;y<900;y+=35)for(let p=0;p<15;p++)rect(x+p*75-(y%2)*31,y,73,33,'#deeae516')
+ for(let j=0;j<4;j++){
+ let X=x+32+j*254
+ rect(X,638,201,211,'#112d32')
+ for(let q=0;q<4;q++){
+ for(let l=0;l<5;l++)rect(X+9+l*37,653+q*49,31,37,['#426669','#b46944','#caad79','#568c89'][Math.floor(random()*4)])
+ rect(X,686+q*49,201,6,'#a79771')
+ }
+ if(i){rect(X,556,176,10,'#defbf8');continue}
+ stroke(X+90,512,X+90,600,'#181e1f',6);ellipse(X+90,602,48,15,'#19292d')
+ let glow=g.createRadialGradient(X+90,612,2,X+90,612,118);glow.addColorStop(0,'#fff8b7');glow.addColorStop(1,'#ffb45000');rect(X-30,516,240,240,glow)
+ }
+ if(!i){
+ rect(0,778,1024,245,'#354e50');rect(0,786,1024,126,'#9fc3c7')
+ for(let n=0;n<400;n++)ellipse(random()*1024,788+random()*117,random()*12,4,'#e9f9faad')
+ for(let n=0;n<8;n++)salmon(75+n*126,841+random()*26,.49)
+ rect(0,904,1024,19,'#f7d99a')
+ label('TODAY’S CATCH',512,965,42,cream,665,'Georgia')
+ for(let n of [30,350,720])stroke(n,1019,n+235,514,'#ceffff1a',70)
+ }else{
+ for(let q=0;q<4;q++){rect(x+q*256,903,251,101,'#3e5c60');rect(x+q*256,908,251,13,'#95bec4')}
+ }
+ }
+ for(let j=0;j<20000;j++)rect(random()*2048,random()*1024,1,1,'#ffffff13')
+ gl.bindTexture(gl.TEXTURE_2D,shopTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex)
+ gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ gl.uniform1i(uniform('art'),0)
+}
+function artQuad(a,b,c,d,x,y,w,h){
+ let u=(x+3)/2048,v=(y+3)/1024,U=(x+w-3)/2048,V=(y+h-3)/1024
+ let A=[...a,-2,u,v],B=[...b,-2,U,v],C=[...c,-2,U,V],D=[...d,-2,u,V]
+ data.push(...A,...B,...C,...A,...C,...D)
+}
+function facade(x,y,z,w,h,...uv){
+ artQuad(point(x-w/2,y+h,z),point(x+w/2,y+h,z),point(x+w/2,y,z),point(x-w/2,y,z),...uv)
+}
+function fishShop(){
+ localAt(1610,42,pi/2)
+ const white='#f6ebce',navy='#133940',trim='#285459',wood='#c58c58',roof='#324f56',steel='#98a6a2',gold='#edb644',red='#bc4233'
+ function panel3(a,b,c,d,col){quad(point(...a),point(...b),point(...c),point(...d),col)}
+ function plank(x,y,z,w,h,d,col){box(x,y,z,w,h,d,col)}
+ function crate(x,y,z,col,filled){
+ plank(x,y,z,1.04,.4,.72,col);plank(x,y+.345,z,1.1,.074,.76,col)
+ plank(x,y+.243,z+.364,.31,.072,.025,navy)
+ for(let j of [-1,1])plank(x+j*.447,y,z+.36,.044,.386,.038,col)
+ if(!filled)return
+ plank(x,y+.417,z,.96,.018,.675,'#b8dadc')
+ for(let i=0;i<3;i++){
+ let Z=z+(i-1)*.21
+ oval(x+.044,y+.46,Z,.319,.069,.085,['#739898','#dc906c','#567883'][i],10,5)
+ tri(point(x-.228,y+.474,Z),point(x-.411,y+.52,Z-.08),point(x-.411,y+.52,Z+.08),'#577579')
+ oval(x+.29,y+.498,Z+.03,.018,.014,.015,navy,5,3)
+ }
+ }
+ function lamp(x,y,z){
+ plank(x,y,z,.083,.4,.1,navy);plank(x,y+.3,z+.23,.078,.08,.55,navy)
+ tube(x,y+.12,z+.47,.22,.22,.22,navy,.32,12)
+ oval(x,y+.105,z+.47,.154,.074,.154,'#fff4bc')
+ }
+ // Recessed receiving room, with an actual open front and a sheltered loading platform.
+ plank(0,.02,0,30,.69,11.3,'#a2a097')
+ plank(0,.7,-2.7,29.5,5.33,4.6,trim)
+ facade(0,.75,-.36,8.25,4.04,1024,512,1024,512)
+ for(let j of [-1,1]){
+ plank(j*4.28,.68,1.61,.22,4.62,5.1,'#95adaa')
+ for(let i=0;i<12;i++)plank(j*4.15,.84+i*.31,1.63,.035,.03,4.8,'#607e7c')
+ for(let i=0;i<3;i++)crate(j*3.32,.71+i*.43,1.16,i===1?steel:trim,false)
+ plank(j*1.86,4.34,1.38,1.3,.055,2.12,'#e9ffea')
+ }
+ plank(0,4.61,1.92,9.9,1.63,4.2,white)
+ for(let i=0;i<8;i++)plank(0,4.04+i*.105,3.91,7.38,.096,.17,steel)
+ for(let j of [-1,1]){
+ plank(j*4.2,.65,4.03,.83,4.65,.42,navy)
+ plank(j*3.74,.72,4.06,.12,3.85,.15,steel)
+ plank(j*3.74,.69,5.39,.28,4.15,.27,trim)
+ tube(j*3.73,.03,5.83,.155,.155,1.29,gold,1,12)
+ for(let k=0;k<2;k++)tube(j*3.73,.89+.22*k,5.83,.158,.158,.105,navy,1,12)
+ plank(j*2.92,.13,5.66,.65,.48,.22,'#252f32')
+ for(let i=0;i<3;i++)crate(j*(1.84+i*.99),.72,3.05,i%2?wood:'#39717b',true)
+ crate(j*2.96,.72,4.57,wood,false);crate(j*2.96,1.15,4.57,trim,true)
+ }
+ for(let i=-13;i<=13;i++)plank(i*.205,.49,5.667,.198,.16,.032,i%2?gold:'#172c32')
+ // Raised gable and folded standing-seam roofing.
+ for(let j of [-1,1]){
+ panel3([0,8.78,4.18],[j*5.7,5.97,4.18],[j*5.7,5.5,4.18],[0,5.5,4.18],white)
+ panel3([0,8.98,4.9],[j*6.08,5.96,4.9],[j*6.08,5.96,-5.4],[0,8.98,-5.4],roof)
+ panel3([0,8.98,4.92],[j*6.08,5.96,4.92],[j*6.08,5.71,4.92],[0,8.73,4.92],navy)
+ for(let i=0;i<11;i++){let u=.55*i;plank(j*u,8.99-u*.496,-.25,.053,.054,10.35,'#617b7c')}
+ }
+ for(let i=-10;i<=10;i++)plank(i*.48,5.84,4.21,.057,2.8-Math.abs(i)*.227,.063,'#d2c6a9')
+ plank(0,5.49,4.44,10.2,1.67,.33,navy);facade(0,5.52,4.625,10.12,1.61,0,0,2048,320)
+ for(let i=-2;i<=2;i++)plank(0,7.46+i*.137,4.32,1.14,.075,.092,trim)
+ panel3([-5.2,5.34,4],[5.2,5.34,4],[5.2,4.95,6.08],[-5.2,4.95,6.08],trim)
+ plank(0,4.68,6.06,10.4,.28,.16,navy)
+ plank(0,4.36,6.17,4.22,.78,.07,navy);facade(0,4.37,6.22,4.18,.75,0,320,1024,186)
+ for(let j of [-1,1]){
+ lamp(j*3.15,4.49,6.12)
+ let X=9.7*j
+ plank(X,.68,-.44,10.1,4.13,8.2,white)
+ for(let k=0;k<21;k++)plank(X,.77+.19*k,3.7,10.1,.17,.102,k%2?'#eee4c9':'#dfd8bf')
+ panel3([4.68*j,5.98,-.82],[15.16*j,5.98,-.82],[15.16*j,4.4,4.84],[4.68*j,4.4,4.84],roof)
+ panel3([4.68*j,5.98,-.82],[15.16*j,5.98,-.82],[15.16*j,4.46,-5.14],[4.68*j,4.46,-5.14],trim)
+ for(let k=0;k<24;k++){
+ let x=(4.78+k*.448)*j
+ panel3([x,6.012,-.82],[x+.041,6.012,-.82],[x+.041,4.43,4.84],[x,4.43,4.84],'#78908b')
+ }
+ plank(X,4.23,4.81,10.95,.19,.14,navy)
+ let wx=8.4*j
+ plank(wx,1.01,3.82,6.79,2.63,.19,navy);facade(wx,1.13,3.926,6.52,2.38,0,512,1024,512)
+ for(let k=-2;k<=2;k++)plank(wx+k*1.1,1.11,3.96,.078,2.45,.066,trim)
+ plank(wx,3.01,3.964,6.63,.068,.071,white);plank(wx,.95,4.02,6.84,.12,.45,wood)
+ for(let k=0;k<20;k++){
+ let x=wx-3.5+.35*k,c=k%2?white:red
+ panel3([x,3.98,3.78],[x+.35,3.98,3.78],[x+.35,3.35,5.42],[x,3.35,5.42],c)
+ plank(x+.175,3.13,5.41,.35,.23,.05,c)
+ }
+ let dx=j*13.19
+ plank(dx,.71,3.86,1.89,2.79,.2,trim);plank(dx,1.58,3.976,1.49,1.67,.05,'#70969e')
+ plank(dx+.57,1.48,4.04,.059,.54,.077,gold);facade(dx,3.48,3.99,2.11,.73,1024,320,512,186)
+ for(let k=0;k<4;k++)plank(dx,.025,5.7+k*.32,2.62,.67-k*.17,.66,'#ada899')
+ lamp(j*11.91,2.79,3.99)
+ for(let k=0;k<3;k++)crate(j*(6.6+k*1.16),.72,4.89,k%2?trim:wood,true)
+ for(let k=0;k<2;k++){
+ let x=j*(5.4+5.05*k)
+ tube(x,.7,5.13,.34,.34,.54,'#934b34',1.23,12)
+ for(let p=0;p<7;p++)oval(x+.19*cos(p),1.36+.08*sin(p*6),5.13+.17*sin(p),.26,.37,.24,p%2?'#477447':'#335b3c',7,4)
+ }
+ }
+ // Dock attendant in a work vest, next to a two-wheel hand truck.
+ for(let j of [-1,1]){
+ let x=-1.27+j*.117
+ oval(x,.791,4.85,.115,.089,.182,navy);tube(x,.81,4.8,.108,.116,.71,'#334659',1,8)
+ oval(-1.27+.268*j,1.77,4.82,.104,.29,.118,navy)
+ oval(-1.27+.268*j,1.48,4.87,.089,.105,.093,'#bf835e')
+ }
+ oval(-1.27,1.77,4.8,.263,.382,.185,'#ec7d2d')
+ tube(-1.27,1.695,4.8,.274,.196,.069,'#fff89c')
+ oval(-1.27,2.261,4.8,.159,.2,.17,'#bc825d')
+ oval(-1.27,2.39,4.8,.185,.12,.194,navy);oval(-1.27,2.36,4.96,.18,.022,.143,navy)
+ for(let j of [-1,1]){oval(-1.27+.056*j,2.275,4.957,.015,.017,.014,navy);tube(1.42+j*.255,.83,4.47,.03,.03,1.26,red);oval(1.42+j*.29,.86,4.51,.07,.15,.15,navy)}
+ plank(1.42,2.05,4.47,.58,.064,.06,red);crate(1.42,.86,4.93,'#356c7b',true)
+ clearLocal()
+ // Recessed shadows beneath the building, sidewalk and receiving canopy.
+ groundRect(1594.9,1625.1,35.93,47.6,.032,'#343f43')
+ for(let j of [-1,1])for(let n=0;n<7;n++)groundRect(dock+j*(5+n*.82),dock+j*(5.45+n*.82),30,35.82,.034,'#c8c4ac')
+ artQuad(pos(1611.84,35.69,.092),pos(1608.16,35.69,.092),pos(1608.16,34.48,.092),pos(1611.84,34.48,.092),1536,320,512,186)
+}
+
 function marketLot(){
  groundRect(1580,1640,7,48,.012,'#575d61')
  groundRect(1593,1617,4,9,.018,'#575d61')
@@ -995,16 +1181,7 @@ function marketLot(){
  for(let d of [1583,1587,1591,1595,1625,1629,1633,1637])groundRect(d,d+.13,12,20,.035,'#fff7dd')
  for(let d of [1585,1593,1627,1635])npc(d,16,pi/2,d,false)
  for(let d of [1584,1636]){localAt(d,26);tube(0,0,0,.095,.095,6.8,'#3c4143');box(0,6.7,0,1.6,.18,.6,'#fffce0');clearLocal()}
- localAt(1610,42,-pi/2)
- box(0,-.25,0,30,6.5,9,'#b8613c')
- box(0,6.2,0,31,.48,10,'#305458')
- box(0,0,4.56,7,4.8,.18,'#232f35')
- for(let i=0;i<12;i++)box(0,.31*i+.23,4.69,6.6,.28,.1,'#818e8f')
- for(let x of [-4,4]){box(x,0,4.76,.37,4,.36,'#efb52b');box(x*2.3,1.15,4.52,5,2.3,.18,'#a8d4d1')}
- box(0,4.66,4.78,17,1.64,.24,'#143c3a')
- signText('FISH MARKET',0,5.45,4.94,.235,'#fff6d6')
- signText('CARGO',0,4.18,4.85,.142,'#ffcc54')
- clearLocal()
+ fishShop()
  for(let d of [1587,1618]){
  localAt(d,6.95);tube(0,0,0,.08,.08,3.2,'#d9dad2')
  box(0,2.1,0,4.12,1.72,.12,'#164944')
@@ -1035,8 +1212,12 @@ function renderTraffic(){
  }
  if(distanceM>1470){
  let gold=parked>0?'#47ff98':'#ffcc35'
- groundRect(1606,1614,27,36,.04,'#726942')
+ groundRect(1606,1614,27,36,.04,'#41494c')
  for(let z of [1606,1614])groundRect(z-.13,z+.13,27,36,.067,gold)
+ for(let j of [-1,1])for(let n=0;n<9;n++){
+ let x=27+n
+ quad(pos(dock+j*4.15,x,.065),pos(dock+j*4.15,x+.32,.065),pos(dock+j*4.66,x+.76,.065),pos(dock+j*4.66,x+.44,.065),gold)
+ }
  for(let X of [27,36])groundRect(1606,1614,X-.13,X+.13,.068,gold)
  for(let k=0;k<3;k++){
  let x=12+5*k
