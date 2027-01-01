@@ -142,8 +142,14 @@ body.office>:not(#hq):not(#water):not(#notice){display:none!important}
 #deskBody .summary{display:flex;justify-content:space-between;text-align:center;background:#e4ecdf;padding:15px;border-radius:14px;margin:12px 0}
 #deskBody .summary strong{font:bold 22px Georgia;display:block}
 #deskBody .summary small{font-size:11px}
-#deskBody .groups{display:flex;gap:6px;margin:0 0 10px}
-#deskBody .groups button{flex:1}
+#gearGroups:not([hidden]){display:flex;gap:5px;padding:12px 14px 0}
+#gearGroups button{flex:1;padding:10px 4px;box-shadow:none;border:0;border-radius:10px;background:#dfebe3;color:#205748;font-size:14px}
+#gearGroups button[aria-pressed=true]{background:#175646;color:white}
+#desk:has(#gearGroups:not([hidden])){height:min(635px,92dvh)}
+#deskBody .line>div{min-width:0}
+#deskBody select{display:block;margin-top:6px;font:600 13px system-ui;background:#e4ecdf;color:#19483c;border:1px solid #bccec2;border-radius:8px;padding:6px;max-width:100%}
+@media(max-height:540px){#gearGroups:not([hidden]){padding-top:5px}#gearGroups button{padding:6px}}
+
 #launch{padding:12px 22px 21px}
 #brand{position:absolute;left:4vw;top:7vh;text-shadow:0 3px 20px #132c39a8}
 #brand h1{font-size:clamp(36px,6.6vw,100px);letter-spacing:-.055em}
@@ -159,7 +165,13 @@ body.office>:not(#hq):not(#water):not(#notice){display:none!important}
 <div id="brand"><h1>Wildwater</h1><span>Fly Fishing Company</span></div>
 <div id="desk">
 <div id="deskTop"><small>Company headquarters</small><div class=row><h2 id="business"></h2><b id="cash"></b></div><nav id="tabs" aria-label="Company"></nav></div>
+<div id="gearGroups" role="group" aria-label="Upgrade category" hidden>
+<button type="button" onclick="selectGroup(0)" id="group0">Fly rod</button>
+<button type="button" onclick="selectGroup(1)" id="group1">Truck</button>
+<button type="button" onclick="selectGroup(2)" id="group2">Cooler</button>
+</div>
 <div id="deskBody"></div>
+
 <div id="launch"><button class=gold onclick="leaveHQ()">Go fishing →</button></div>
 </div></section>
 
@@ -196,9 +208,9 @@ function travel(){show('Choose a river','<p>Travel is free. Explore all four sta
 function pools(i){show(rivers[i][1],'<p>Choose your fishing spot</p>'+rivers[i][3].split('|').map((p,j)=>item(p+' · Lv. '+levels[j],(level()<levels[j]?'Locked · ':'')+['Gentle current','Faster current','Trophy water'][j],'go('+i+','+j+')',s.region===i&&s.pool===j,level()<levels[j])).join('')+item('← All rivers','Travel','travel()'))}
 function go(i,j){s.region=i;s.pool=j;panel.close();hud();paint();msg(pool())}
 function flies(){show('Fly box','<p>Choose a fly to attract its preferred species.</p>'+fliesList.map((f,i)=>item(f,area()[4].filter(n=>fish[n][3]===i).map(n=>fish[n][0]).join(', ')||'No preferred species here','s.fly='+i+';hud();panel.close()',s.fly===i)).join(''))}
-function shop(){category=0;companyHome(2)}
+function shop(){companyHome(2)}
 function logbook(){show('Logbook','<p>'+s.total+' landed · '+Object.keys(s.book).length+'/12 species</p>'+fish.map((f,i)=>'<p><b>'+f[0]+'</b> · '+(s.book[i]?s.book[i].best+' lb best · '+s.book[i].count+' caught':'Undiscovered')+'<small>'+rivers.filter(r=>r[4].includes(i)).map(r=>r[0]).join(', ')+' · '+fliesList[f[3]]+'</small></p>').join(''))}
-function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Tap a ripple to aim. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Keep at least one fish or hire an angler to unlock market trips. Open Home to manage your company and view equipped upgrades. Drive a mile to the fish market for bonus coins. Drive manually with W to accelerate, S to brake and R to reverse. Hold A/D to steer and release to go straight. Space also brakes. Hold the double arrows to drive or reverse and the center brake to stop. The gold coin shows your balance and the cooler shows the pending sale. Speed is in mph and distances are in meters. Brake before the market, turn right into the lot and stop inside the yellow bay.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
+function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Aim just left of a rise. The current carries your fly right, faster in midstream. Let it drift through the ripple. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Keep at least one fish or hire an angler to unlock market trips. Open Home to manage your company and view equipped upgrades. Drive a mile to the fish market for bonus coins. Drive manually with W to accelerate, S to brake and R to reverse. Hold A/D to steer and release to go straight. Space also brakes. Hold the double arrows to drive or reverse and the center brake to stop. The gold coin shows your balance and the cooler shows the pending sale. Speed is in mph and distances are in meters. Brake before the market, turn right into the lot and stop inside the yellow bay.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
 const gl=canvas.getContext('webgl',{antialias:true,alpha:true})
 if(!gl)throw Error('WebGL unavailable')
 const program=gl.createProgram()
@@ -253,7 +265,7 @@ float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(h
 uniform vec3 eye;
 uniform vec2 viewport,angler;
 uniform vec3 splash;
-uniform float wading;
+uniform float wading,flowSpeed;
 uniform sampler2D reflection,forest;
 uniform float mirrorPass;
 const vec3 sun=vec3(.421,.221,-.880);
@@ -334,7 +346,7 @@ float other(float x){return -22.+1.05*sin(.26*x)+.58*sin(.68*x)+.19*sin(1.34*x);
 vec3 river(){
  vec2 p=world.xz;
  float t=clock;
- vec2 drift=p-vec2(t*.67,0.);
+ vec2 drift=p-vec2(t*flowSpeed,0.);
  float riffle=biome<.5?.87:biome<1.5?1.18:biome<2.5?.64:1.;
 float swell=noise2(drift*vec2(.57,2.9)+.4*noise2(p));
 
@@ -673,9 +685,10 @@ function drawValley(pass){
 function landscape(){
  gl.uniform2f(uniform('angler'),px,pz)
  num('biome',s.region)
+ num('flowSpeed',riverSpeed())
  num('wading',walking*ease((nearEdge(px)-pz)*3))
  let b=mode==='fight'&&burst[burst.length-1]
- vec('splash',b?[b.x,b.z,t-b.start]:mode==='wait'?[...worldHook,t]:[0,0,5])
+ vec('splash',b?[b.x,b.z,t-b.start]:mode==='wait'?[...floatCast.landing,t]:mode==='bite'?[...floatCast.take,t]:[0,0,5])
  if(hasLake){
 
   gl.bindFramebuffer(gl.FRAMEBUFFER,lakeTarget)
@@ -1034,13 +1047,68 @@ function limb(a,b,r,color){
 }
 // A fish runs out from the fly, then breaks the surface in alternating arcs.
 let running=false,breach,burst=[],lastPhase=-1,runX,runZ
+let floatCast
+function riverSpeed(){return [.67,.98,.53,.81][s.region]*[1,.88,1.1][s.pool]}
+function landFly(){
+ let [x,z]=worldHook
+ floatCast={landing:[x,z],reach:Math.hypot(x-px,z-pz)+1.35,age:0,bow:0,turn:0}
+ mode='wait';t=0;delay=3.9+Math.random()*1.75+(1-accuracy)*2
+ ui('Retrieve fly','Watch the fly drift · Wait for a dip')
+}
+function driftFly(dt){
+ let d=floatCast,[x,z]=worldHook
+ d.age+=dt
+ let near=nearEdge(x),far=farEdge(x),lane=(near-z)/(near-far)
+ let seam=Math.sin(pi*lane),eddy=sin(.93*x+.65*z+time*.73)
+ let speed=riverSpeed()*(.32+.68*seam)*(.98+.1*eddy+.05*sin(2*x-time))
+ let step=speed*dt*(mode==='bite'?.26:1),nx=x+step
+ // Follow the contour of each bank in shallow water.
+ let nz=z+(nearEdge(nx)-near)*(1-lane)**3+(farEdge(nx)-far)*lane**3+step*.14*eddy*seam
+ // When the slack runs out, swing the fly on an arc around the angler.
+ let scale=Math.min(1,d.reach/Math.max(.001,Math.hypot(nx-px,nz-pz)))
+ x=px+(nx-px)*scale
+ z=clamp(pz+(nz-pz)*scale,farEdge(x)+.3,nearEdge(x)-.24)
+ worldHook=[x,z]
+ d.bow+=dt*(riverSpeed()*.78-speed*.5-d.bow*.28)
+ let bearing=Math.atan2(x-px,pz-z),delta=bearing-face
+ face+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-3*dt))
+ let offset=Math.atan2((x-px)*cos(yaw)+(z-pz)*sin(yaw),zoom+(x-px)*sin(yaw)+(pz-z)*cos(yaw))
+ d.turn+=(offset-.108-d.turn)*(1-Math.exp(-2.6*dt))
+ if(mode==='wait'&&spots.some(([sx,sz])=>Math.hypot(x-sx,z-sz)<1.15))
+  delay=Math.min(delay,Math.max(2.6,t+.38))
+}
+function floatingLine(tip,x,z){
+ let d=floatCast,settle=ease(d.age/.55),loose=ease((d.reach-Math.hypot(x-px,z-pz))/1.35)
+ let dip=mode==='bite'?ease(t/.14):0
+ let y=.045+.012*sin(time*5+x)+.008*sin(time*9+z)-dip*.105
+ let prev=tip
+ for(let i=1;i<=40;i++){
+  let q=i/40,arc=sin(pi*q),loop=sin(4*pi*q+.35*d.age)*.48*Math.exp(-d.age*.32)
+  let bow=settle*arc*loose*(loop+d.bow)
+  let h=tip[1]*(1-q)+y*q-arc*.62
+  let water=.023+.006*sin(q*23-time*4)+(y-.023)*q**12
+  let level=water+(tip[1]-water)*Math.max(0,1-q/.44)**2
+  let next=[tip[0]+(x-tip[0])*q+bow,h+(level-h)*settle,tip[2]+(z-tip[2])*q+.18*bow]
+  strand(prev,next,i>31?.009:.016,i>31?'#fff9df':'#ffca72');prev=next
+ }
+ if(s.fly===0){
+  oval(x,y,z,.099,.039,.046,'#522d19')
+  for(let side of [-1,1])oval(x-.03,y+.04,z+side*.036,.06,.059,.023,'#fffbe2')
+  oval(x+.022,y+.07,z,.045,.049,.042,'#ff571d')
+ }else{
+  oval(x,y,z,.064,.068,.064,'#ff4817')
+  oval(x,y+.046,z,.054,.037,.054,'#fffcdf')
+ }
+ if(!dip)ring(x,z,.113+.013*sin(time*4),'#d6e7d6',.015)
+}
 function beginRun(){
+
  runX=clamp(worldHook[0]-px,-8,8)
  runZ=Math.max(-20.6,Math.min(worldHook[1],-16.8))
  burst=[];lastPhase=-1
 }
 function updateFish(){
- let q=clamp(progress*.01,0,1),depart=clamp(t/.43,0,1)
+ let q=clamp(progress*.01,0,1)*ease(t/.43),depart=clamp(t/.43,0,1)
  depart=1-(1-depart)**2
  let startX=worldHook[0]+(px+runX-worldHook[0])*depart
  let startZ=worldHook[1]+(runZ-worldHook[1])*depart
@@ -1282,14 +1350,10 @@ function player(){
  if(mode==='fight'){[x,y,z]=drawFish()}
  if(mode==='flight'){let q=t/.65;x=tip[0]+(x-tip[0])*q;z=tip[2]+(z-tip[2])*q;y=tip[1]*(1-q)+sin(q*pi)*1.6}
  if(mode==='idle'||mode==='cast'){ring(x,z,.493,'#352e1b',.093);ring(x,z,.503,'#ffdb72',.066);ring(x,z,.086,'#fffcdc',.063);return}
+ if(mode==='wait'||mode==='bite')return floatingLine(tip,x,z)
  let prev=tip
  for(let j=1;j<=22;j++){let q=j/22,next=[tip[0]+(x-tip[0])*q,tip[1]+(y-tip[1])*q-sin(pi*q)*(mode==='fight'?.12:.62),tip[2]+(z-tip[2])*q];strand(prev,next,.011,'#fff4c2');prev=next}
- if(mode==='fight')return
- let dip=mode==='bite'?.074:.018*sin(time*5)
- oval(x,.104-dip,z,.07,.103,.062,'#ff421b',14,8)
- oval(x,.166-dip,z,.047,.068,.047,'#fff6e2',12,7)
- ring(x,z,.124+.04*sin(time*4),'#edf1ce',.019)
-
+ oval(x,y,z,.065,.058,.05,'#ff7129')
 }
 function renderBuffer(buffer,n){
  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
@@ -1300,6 +1364,7 @@ function draw(){
  if(!running)return
  if(driving)return renderDrive()
  let a=editor?0:yaw,b=editor?.045:pitch
+ if(!editor&&(mode==='wait'||mode==='bite'))a+=floatCast.turn
  F=[sin(a)*cos(b),-sin(b),-cos(a)*cos(b)];R=[cos(a),0,sin(a)];U=[sin(a)*sin(b),cos(b),-cos(a)*sin(b)]
  let distance=editor?Math.max(2.38,2.19*h/w):zoom,shift=editor?0:office?w/h*1.27:Math.min(.96,w/h*.75)
  eye=[px+shift*R[0]-distance*F[0],bank(pz)+(editor?.98:1.26)-distance*F[1],pz+shift*R[2]-distance*F[2]]
@@ -1351,14 +1416,34 @@ const levelsOf=i=>i<4?s.gear[i]:co.kit[i-4]
 function rating(i,n){
  return [n?'+'+(n*5)+' reeling power':'Standard reeling power',n?'−'+(n*4)+' tension per second':'Standard drag','Green zone '+(22+n*5)+'%',n?'+'+(n*.4).toFixed(1)+' seconds to hook':'Standard hook window',Math.round((25+n*3)*2.23694)+' mph top speed · '+(n?'faster acceleration':'stock engine'),'Shoulder speed '+Math.round((10+n*2)*2.23694)+' mph · '+(n?'better grip':'stock tires'),(3+n)+' fish per load',n?'+'+(n*15)+'% fish sale value':'Standard fish sale value'][i]
 }
-function costOf(i){return costs[levelsOf(i)]}
+co.owned??=equipment.map((_,i)=>levelsOf(i))
+function selectGroup(i){
+ category=i
+ renderHQ()
+}
+function costOf(i){return costs[co.owned[i]]}
+function equipGear(i,n){
+ if(!Number.isInteger(n)||n<0||n>co.owned[i])return
+ if(i===6&&3+n<s.cooler.length){renderHQ(true);msg('Sell your fish before fitting a smaller cooler');return}
+ if(i<4)s.gear[i]=n;else co.kit[i-4]=n
+ capacity=3+co.kit[2]
+ if(s.cooler.length<capacity)co.haulTime=0
+ hud();renderHQ(true)
+}
 function buyGear(i){
- let n=levelsOf(i),price=costOf(i)
+ let n=co.owned[i],price=costOf(i)
  if(n>=4||s.coins<price)return
  s.coins-=price
- if(i<4)s.gear[i]++;else co.kit[i-4]++
- capacity=3+co.kit[2];if(s.cooler.length<capacity)co.haulTime=0
- hud();renderHQ(true);msg(equipment[i]+' upgraded and equipped')
+ equipGear(i,++co.owned[i])
+ msg(equipment[i]+' upgraded and equipped')
+}
+function rankPicker(i){
+ let options=''
+ for(let r=0;r<=co.owned[i];r++){
+  let full=i===6&&s.cooler.length>3+r
+  options+='<option value="'+r+'"'+(levelsOf(i)===r?' selected':'')+(full?' disabled':'')+'>Rank '+(r+1)+(full?' · too small':'')+'</option>'
+ }
+ return '<select aria-label="'+equipment[i]+' rank" onchange="equipGear('+i+',Number(this.value))">'+options+'</select>'
 }
 function hire(i){
  if(co.crew[i]||s.coins<workers[i][1])return
@@ -1393,6 +1478,8 @@ function renderHQ(keep=false){
  let target=$('deskBody'),scroll=keep?target.scrollTop:0
  $('business').textContent=co.name;$('cash').textContent='◉ '+s.coins.toLocaleString()
  $('tabs').innerHTML=['Home','Staff','Upgrades','Equipped'].map((v,i)=>'<button aria-pressed="'+(page===i)+'" class="'+(page===i?'selected':'')+'" onclick="deskTab('+i+')">'+v+'</button>').join('')
+ $('gearGroups').hidden=page!==2
+ if(page===2)groups.forEach((_,i)=>$('group'+i).setAttribute('aria-pressed',String(i===category)))
  let body='',full=s.cooler.length===capacity
  if(page===0){
  body='<div class=row><div><div class=overline>'+area()[0]+' · Level '+level()+'</div><h3>'+area()[1]+'</h3></div>'+deskButton('Rename','editingName=!editingName;renderHQ()',false,true)+'</div>'
@@ -1411,15 +1498,21 @@ function renderHQ(keep=false){
  })
  body+='<small>Driver trips take 30 seconds once the cooler fills. Turn on auto delivery to begin.</small>'
  }else{
- if(page===2)body='<div class=groups>'+groups.map((name,i)=>deskButton(name,'category='+i+';renderHQ()',false,category!==i)).join('')+'</div><small>Each purchase equips the new part immediately. Prices are in coins.</small>'
+ if(page===2)body='<small>Switch owned ranks for free. Buying a new rank equips it immediately.</small>'
  else body='<div class=overline>Current setup</div><small>'+fliesList[s.fly]+' equipped · '+pool()+'</small>'
  groups.forEach((name,g)=>{
  if(page===2&&category!==g)return
  if(page===3)body+='<div class=overline>'+name+'</div>'
  for(let i of [[0,1,2,3],[4,5],[6,7]][g]){
- let n=levelsOf(i),max=n>=4
+ let n=levelsOf(i),owned=co.owned[i],max=owned>=4
  let status='<div class=rank>Rank '+(n+1)+' / 5<span>'+'●'.repeat(n+1)+'○'.repeat(4-n)+'</span></div>'
- body+=deskLine(equipment[i]+(page===2?' · '+(n+1)+'/5':''),page===3||max?rating(i,n):'Next · '+rating(i,n+1),page===3?status:deskButton(max?'Max rank':'↑ '+costOf(i),'buyGear('+i+')',max||s.coins<costOf(i)))
+ if(page===3)body+=deskLine(equipment[i],rating(i,n),status)
+ else{
+  let detail=rating(i,n)+(owned?rankPicker(i):'')
+  if(!max)detail+='<small>Rank '+(owned+2)+' · '+rating(i,owned+1)+'</small>'
+  body+=deskLine(equipment[i]+(owned?'':' · 1/5'),detail,max?'<span class=rank>All owned</span>':deskButton('↑ '+costOf(i),'buyGear('+i+')',s.coins<costOf(i)))
+ }
+
  }
  })
  }
@@ -2415,6 +2508,7 @@ function strike(){
 let ids=area()[4].slice(0,s.pool+2),weights=ids.map((n,i)=>(fish[n][3]===s.fly?3.2:1)*(i>=2?.4+accuracy:1)),roll=Math.random()*weights.reduce((a,b)=>a+b)
 id=ids.find((n,i)=>(roll-=weights[i])<=0)??ids[0]
 let f=fish[id];weight=+(f[1]+(f[2]-f[1])*Math.min(1,Math.random()*.73+s.pool*.07+accuracy*.12)).toFixed(1)
+if(floatCast)floatCast.take=worldHook.slice()
 mode='bite';held=false;t=0;ui('Hook now!','Fish on! Tap or press space')
 }
 // A field-guide plate sized from the species body profile. All coordinates
@@ -2494,10 +2588,15 @@ function tick(dt){
 t+=dt;time+=dt
 if(mode==='cast'){power=100-Math.abs(t*83%200-100);$('pin').style.left=power+'%'}
 else if(mode==='flight'&&t>=.65){
-mode='wait';t=0;delay=1.6+Math.random()*2.5+(1-accuracy)*2+(spots.some(([x,y])=>Math.hypot(x-worldHook[0],y-worldHook[1])<1.32)?0:1);ui('Retrieve fly','Wait for a strike…')
-}else if(mode==='wait'&&t>=delay){if(accuracy<.25&&Math.random()<.45)lose('No bite. Try the green zone.');else strike()}
-else if(mode==='bite'&&t>2.1+s.gear[3]*.4-s.pool*.19)lose('Missed the strike!')
-else if(mode==='fight'){
+landFly()
+}else if(mode==='wait'||mode==='bite'){
+ driftFly(dt)
+ if(mode==='wait'&&t>=delay){
+  if(accuracy<.25&&Math.random()<.45)lose('No bite. Try the green zone.')
+  else strike()
+ }else if(mode==='bite'&&t>2.1+s.gear[3]*.4-s.pool*.19)lose('Missed the strike!')
+}else if(mode==='fight'){
+
 let difficulty=Math.min(3,s.pool+weight/20),run=Math.sin(t*3)>.62
 tension=Math.max(0,tension+dt*((held?34+difficulty*5-s.gear[1]*4:-42)+(run?24:0)))
 progress=Math.max(0,progress+dt*(held?32-difficulty*3+s.gear[0]*5:run?-8:-2))
