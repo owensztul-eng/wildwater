@@ -39,7 +39,7 @@ body.locked>:not(#gate){display:none!important}
 <div id="entry"><input id="pass" aria-label="Password" type="password" placeholder="Password" autocomplete="off" required autofocus><button aria-label="Play" type="submit">→</button></div>
 <div id="warning" role="alert"></div>
 </form>
-<canvas id=water aria-label="Tap a ripple to aim"></canvas>
+<canvas tabindex="-1" id=water aria-label="Tap a ripple to aim"></canvas>
 <header><button id=homeLink onclick="companyHome()"><h1>Wildwater</h1><small>⌂ Home</small></button><div class=row><div class=glass id=stats></div><button onclick="customize()">Angler</button><button onclick="help()" aria-label="How to play">?</button></div></header>
 <button id=river onclick="travel()"></button><div id=weather></div>
 <div id="pad" aria-label="Movement joystick"><i></i></div><div id="guide">WASD · Move　 Drag · Look　 R · Recenter</div><footer><div class=row><button onclick="flies()"><svg viewBox="0 0 26 26"><path d="M14 3v16a5 5 0 0 1-10 0l3 2M8 8l12 8M8 16l12-8M11 5l6 14"/></svg><span id=fly></span></button><button onclick="travel()"><svg viewBox="0 0 26 26"><path d="M2 6l7-3 8 3 7-3v17l-7 3-8-3-7 3zM9 3v17M17 6v17"/></svg>Travel</button></div>
@@ -75,7 +75,42 @@ body.locked>:not(#gate){display:none!important}
 #retryTurn{position:absolute;top:72px;right:14px;background:#ffd47b;color:#133737}
 #receipt{font-weight:700;color:#ffbd91;font-size:13px}
 @media(max-width:800px){#roadCue{bottom:94px;max-width:94vw;width:max-content;font-size:13px;padding:9px}#retryTurn{right:7px;top:54px;font-size:11px;padding:9px}#driveHUD [data-key]{padding:12px}}
-</style><div id=driveHUD><div id=dash class=glass><b id=roadName></b><div id=trip></div><div class=track><i id=bar></i></div><div id=hint></div><div id=receipt></div></div><div id=roadCue></div><button id=retryTurn onclick="resetApproach()" hidden>Retry turn</button><button id=return onclick="endDrive()">Return to river</button><div id=steer><button data-key=KeyA aria-label="Steer left">◀</button><button data-key=KeyD aria-label="Steer right">▶</button></div><div id=gas><button id=backUp data-key=KeyR hidden>R</button><button data-key=KeyS aria-label="Brake">▼</button><button data-key=KeyW aria-label="Accelerate">▲</button></div></div>
+body,body *{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body input,body textarea{-webkit-user-select:text;user-select:text}
+.driving,.driving *{-webkit-touch-callout:none;touch-action:none}
+#water:focus{outline:none}
+#driveHUD svg{display:block;pointer-events:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#driveHUD button{width:clamp(46px,13vw,68px);height:clamp(46px,13vw,68px);padding:0;place-items:center}
+#driveHUD button:not([hidden]){display:grid}
+#driveHUD button:is(#return,#retryTurn){width:44px;height:44px;right:9px}
+#return{top:10px}#retryTurn{top:61px}
+#gas,#steer{gap:clamp(4px,1vw,10px);bottom:max(16px,env(safe-area-inset-bottom))}
+#gas{right:9px}#steer{left:9px}
+#driveHUD [data-key=KeyS]{color:#ffab91}
+#driveHUD button.held{box-shadow:inset 0 0 0 3px white;transform:scale(.94);background:#318674;color:white}
+#dash{width:max-content;max-width:calc(100vw - 70px);padding:9px 13px;top:10px}
+#cluster,#cluster span,#roadCue{display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:750}
+#cluster{gap:15px;flex-wrap:wrap}
+#cluster span{font-size:16px}#cluster svg{width:21px;height:21px}
+#cluster #speedBox{font-size:23px}#trip{margin:0}
+#wallet{color:#ffda84}#cargo{color:#93e6db}#receipt:empty{display:none}
+#roadCue{bottom:28px;padding:9px 14px;font-size:19px}
+#roadCue svg{width:32px;height:32px}
+@media(max-width:800px){#roadCue{bottom:96px}#dash{left:9px;transform:none}#cluster{gap:9px}#cluster span{font-size:14px}}
+</style>
+<div id=driveHUD>
+<div id=dash class=glass><div id=cluster>
+<span id=speedBox aria-label="Speed in miles per hour"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0M12 14l5-6M5 18h14"/></svg><strong id=trip></strong></span>
+<span id=wallet aria-label="Available coins"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg><strong id=balance></strong></span>
+<span id=cargo aria-label="Pending market sale"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h20v4H2zM4 10v10h16V10M10 10v3h4v-3"/></svg><strong id=pending></strong></span>
+<span id=receipt aria-label="Traffic fines"></span>
+</div><div class=track><i id=bar></i></div></div>
+<div id=roadCue role=img></div>
+<button aria-label="Retry turn" id=retryTurn onclick="resetApproach()" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button>
+<button aria-label="Return to river" id=return onclick="endDrive()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h12M16 7l5 5-5 5"/></svg></button>
+<div id=steer><button aria-label="Steer left" data-key=KeyA><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Steer right" data-key=KeyD><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div id=gas><button aria-label="Reverse" data-key=KeyR><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l7 7 7-7M5 12l7 7 7-7"/></svg></button><button aria-label="Brake" data-key=KeyS><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 14 0a7 7 0 1 0-14 0M4 5q-6 7 0 14M20 5q6 7 0 14M12 9v3m0 3v.1"/></svg></button><button aria-label="Accelerate" data-key=KeyW><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg></button></div></div>
+
 
 <style>
 #hq{display:none}
@@ -143,6 +178,7 @@ let mode='idle',t=0,time=0,held=false,power=0,accuracy=0,weight,id,delay,progres
 const level=()=>1+Math.floor(s.xp/100),area=()=>rivers[s.region],pool=()=>area()[3].split('|')[s.pool]
 function hud(){
 coolerHud()
+if(panel.open&&$('beforeTrip'))$('beforeTrip').textContent=s.coins
 $('stats').innerHTML='Lv. '+level()+' · '+s.xp%100+'/100 XP　<b>◉ '+s.coins+'</b>'
 $('river').innerHTML='<b>'+area()[0]+'　⌄</b><h3>'+area()[1]+'</h3><small>'+pool()+' ›</small>'
 $('weather').innerHTML=['6:42 PM','8:16 AM','4:25 PM','10:18 AM'][s.region]+'<small>'+area()[2]+'</small>'
@@ -162,7 +198,7 @@ function go(i,j){s.region=i;s.pool=j;panel.close();hud();paint();msg(pool())}
 function flies(){show('Fly box','<p>Choose a fly to attract its preferred species.</p>'+fliesList.map((f,i)=>item(f,area()[4].filter(n=>fish[n][3]===i).map(n=>fish[n][0]).join(', ')||'No preferred species here','s.fly='+i+';hud();panel.close()',s.fly===i)).join(''))}
 function shop(){category=0;companyHome(2)}
 function logbook(){show('Logbook','<p>'+s.total+' landed · '+Object.keys(s.book).length+'/12 species</p>'+fish.map((f,i)=>'<p><b>'+f[0]+'</b> · '+(s.book[i]?s.book[i].best+' lb best · '+s.book[i].count+' caught':'Undiscovered')+'<small>'+rivers.filter(r=>r[4].includes(i)).map(r=>r[0]).join(', ')+' · '+fliesList[f[3]]+'</small></p>').join(''))}
-function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Tap a ripple to aim. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Keep at least one fish or hire an angler to unlock market trips. Open Home to manage your company and view equipped upgrades. Drive a mile to the fish market for bonus coins. Drive manually with W to accelerate, S to brake and R to reverse. Hold A/D to steer and release to go straight. Brake before the market, turn right into the lot and stop inside the yellow bay.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
+function help(){show('How to fish','<p>Walk with WASD, arrow keys or the joystick. Hold Shift to run. Drag to turn, scroll to zoom, and press R to face the river. Choose Angler or press C to edit your character.</p><p>Tap a ripple to aim. Hold the gold button or spacebar, then release in the green zone.</p><p>When the fly dips, tap <b>Hook now</b>. Watch the fish jump closer as you reel. Hold to reel and let go to lower line tension. At 100% tension the line snaps. If the fish pulls all the way back, reel again within three seconds.</p><p>Keep at least one fish or hire an angler to unlock market trips. Open Home to manage your company and view equipped upgrades. Drive a mile to the fish market for bonus coins. Drive manually with W to accelerate, S to brake and R to reverse. Hold A/D to steer and release to go straight. Space also brakes. Hold the double arrows to drive or reverse and the center brake to stop. The gold coin shows your balance and the cooler shows the pending sale. Speed is in mph and distances are in meters. Brake before the market, turn right into the lot and stop inside the yellow bay.</p><p>Spend coins on gear and unlock new spots at levels 3 and 6. Progress saves in this browser when storage is available.</p><button class=gold onclick="panel.close()">Go fishing</button>')}
 const gl=canvas.getContext('webgl',{antialias:true,alpha:true})
 if(!gl)throw Error('WebGL unavailable')
 const program=gl.createProgram()
@@ -542,7 +578,7 @@ function renderHQ(keep=false){
  body='<div class=row><div><div class=overline>'+area()[0]+' · Level '+level()+'</div><h3>'+area()[1]+'</h3></div>'+deskButton('Rename','editingName=!editingName;renderHQ()',false,true)+'</div>'
  if(editingName)body+='<form id=rename onsubmit="saveCompany(event)"><input id=newName aria-label="Company name" required maxlength=26><button>Save</button></form>'
  body+='<div class=summary>'+[[co.crew.filter(Boolean).length+'/3','Staff'],[s.total,'Your catches'],[s.trips,'Deliveries']].map(([n,l])=>'<div><strong>'+n+'</strong><small>'+l+'</small></div>').join('')+'</div>'
- body+='<div class=row><strong>Cooler · '+s.cooler.length+' / '+capacity+'</strong><strong>'+(s.cooler.length?valueOfCatch():0)+' coins</strong></div><div class=track><i style="width:'+100*s.cooler.length/capacity+'%"></i></div>'
+ body+='<div class=row><strong>Cooler · '+s.cooler.length+' / '+capacity+'</strong><strong>'+valueOfCatch()+' pending coins</strong></div><div class=track><i style="width:'+100*s.cooler.length/capacity+'%"></i></div>'
  if(s.cooler.length)body+=deskLine('Market run',co.auto?'<span id=job2>'+jobStatus(2)+'</span>':'Drive a mile to sell your load.',deskButton('Drive now','leaveHQ();startDrive()'))
  else body+='<small>Keep one fish to unlock the market drive.</small>'
  body+=deskLine('Crew operations',co.crew.some(Boolean)?co.crew.filter(Boolean).length+' hired · '+co.staffFish+' staff catches':'Hire a guide to start earning booking fees.',deskButton('Manage','deskTab(1)'))
@@ -597,7 +633,7 @@ function coolerHud(){
  $('cooler').textContent=s.cooler.length===capacity?'Cooler full · Drive ›':'Cooler  '+s.cooler.length+' / '+capacity
  $('cooler').classList.toggle('ready',s.cooler.length===capacity)
 }
-function valueOfCatch(){return 30+Math.round(s.cooler.reduce((sum,f)=>sum+f.lb*5,0)*(1+.15*co.kit[3]))}
+function valueOfCatch(){if(!s.cooler.length)return 0;return 30+Math.round(s.cooler.reduce((sum,f)=>sum+f.lb*5,0)*(1+.15*co.kit[3]))}
 function keepCatch(){
  if(s.cooler.length>=capacity)return
  s.cooler.push({fish:id,lb:weight,river:area()[1]});hud()
@@ -608,7 +644,7 @@ function openCooler(){
  let full=s.cooler.length===capacity
  show(full?'Your cooler is full':'Fish cooler', '<p>'+s.cooler.length+' of '+capacity+' fish · '+s.trips+' trips completed</p>'+
  s.cooler.map(f=>'<p class=row><b>'+fish[f.fish][0]+'<small>'+f.river+'</small></b>'+f.lb+' lb</p>').join('')+
- (s.cooler.length?'<p>Take the pickup along '+routes[s.region]+' to sell your catch for <b>'+valueOfCatch()+' bonus coins</b>. Stop before the white line at stop signs and red lights. Missed stops cost 15 coins and red lights cost 25. Turn right into the market, then stop inside the gold cargo bay.</p><button class=gold onclick="startDrive()">Drive to market · 1 mile</button>':'<p>Choose Keep after one catch to unlock a one-mile drive through '+area()[0]+'.</p>')+'<button class=item onclick="panel.close()">Back to fishing</button>')
+ (s.cooler.length?'<p>Balance <b id=beforeTrip>'+s.coins+'</b> coins</p><p>Take the pickup along '+routes[s.region]+' to sell your catch for <b>'+valueOfCatch()+' bonus coins</b>. Stop before the white line at stop signs and red lights. Missed stops cost 15 coins and red lights cost 25. Turn right into the market, then stop inside the gold cargo bay.</p><button class=gold onclick="startDrive()">Drive to market · 1 mile</button>':'<p>Choose Keep after one catch to unlock a one-mile drive through '+area()[0]+'.</p>')+'<button class=item onclick="panel.close()">Back to fishing</button>')
 }
 function oval(x,y,z,a,b,c,color,n=12,m=7){
  let base=rgb(color),p=(i,j)=>{
@@ -881,7 +917,7 @@ function renderDrive(){
 function startDrive(){
  if(!s.cooler.length||driving)return
  panel.close();keys={};touchKeys={};drag=null;joy=[0,0];held=false;driving=true;distanceM=speed=steering=0;lateral=1.91;initTraffic()
- document.body.classList.add('driving');$('roadName').textContent=routes[s.region]+' · '+area()[0]
+ document.body.classList.add('driving');clearDrive();canvas.focus?.({preventScroll:true});tripStart=s.coins
  canvas.style.background='linear-gradient('+area()[5].split(' ')[0]+',#e7ddc9 43%,#b0bcb9)';paintShop();segment=makeRoute();drive(0)
 }
 // Road coordinates are signed metres along and across the route.
@@ -1226,22 +1262,55 @@ function renderTraffic(){
  }
  }
 }
-function roadInfo(text,tone='#fff'){
- $('roadCue').textContent=text;$('roadCue').style.color=tone
- $('receipt').textContent=noteTimer>0?roadNote:fines?'Fines · '+fines+' coins':''
+let tripStart=0
+const symbols={
+ road:'M8 3L3 21M16 3l5 18M12 5v2m0 4v2m0 4v2',
+ stop:'M8 2h8l6 6v8l-6 6H8l-6-6V8zM7 12h10',
+ go:'M4 12l5 5L20 6',
+ right:'M5 21V11q0-4 4-4h11M15 2l5 5-5 5',
+ retry:'M4 4v6h6M4 10a8 8 0 1 1 1 7',
+ bay:'M3 4v16h18V4M12 15V4M7 9l5-5 5 5',
+ back:'M5 5l7 7 7-7M5 12l7 7 7-7',
+ blocked:'M3 17L12 2l10 17H2zM12 9v3m0 3v.1'
 }
-function approach(){
+function cue(kind,label,n='',color='#ffe482'){
+ let el=$('roadCue'),id=kind+':'+n
+ if(el.dataset?.cue===id)return
+ if(el.dataset)el.dataset.cue=id
+ el.setAttribute?.('aria-label',label+(n!==''?' '+n+' meters':''))
+ el.style.color=color
+ let shape=symbols[kind]?'<path d="'+symbols[kind]+'"/>':'<rect x="6" y="1" width="12" height="22" rx="4" stroke="#ccc" stroke-width="1"/>'+['RED','YELLOW','GREEN'].map((c,i)=>'<circle cx="12" cy="'+(5+7*i)+'" r="3" stroke="none" fill="'+(c===kind?color:'#41545c')+'"/>').join('')
+ el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+shape+'</svg>'+n
+}
+function instruments(inLot,aligned,blocked){
+ let mph=Math.round(speed*2.23694)
+ for(let [id,num] of [['trip',mph],['balance',s.coins],['pending','+'+valueOfCatch()],['receipt',fines?'−'+fines:'']]){
+  let el=$(id);if(el.textContent!==String(num))el.textContent=String(num)
+ }
+ for(let b of pedals){
+  let k=b.dataset.key,alt={KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'ArrowUp',KeyS:'ArrowDown'}[k]
+  b.classList.toggle('held',!!(keys[k]||touchKeys[k]||keys[alt]||k==='KeyS'&&braking))
+ }
+ if(blocked)return cue('blocked','Blocked','', '#ff977c')
+ if(inLot){
+  if(!aligned)return cue('bay','Align with loading bay')
+  if(lateral<29.7)return cue('bay','Loading bay',Math.ceil(29.7-lateral))
+  if(lateral>33.25)return cue('back','Reverse')
+  return parked?cue('go','Unloading','','#86ffbd'):cue('stop','Brake','','#ff977c')
+ }
+ if(distanceM>1616)return cue('retry','Passed market')
+ if(distanceM>=1510)return cue('right','Market entrance',distanceM<1594?Math.ceil(1594-distanceM):'')
  let j=rules.find(v=>!v.passed),remaining=j?j.d-distanceM-9.6:Infinity
- if(remaining>132)return roadInfo('Keep right · Market '+Math.round(1600-distanceM)+' m')
- let n=Math.max(0,Math.round(remaining))+' m'
- if(!j.light)return j.stopped?roadInfo('Stop complete · Proceed','#86ffbd'):roadInfo('STOP · '+n+(remaining<=15?' · Stop now':' · 15 coin fine'),'#ffad91')
+ if(remaining>132)return cue('road','Market',Math.round(1594-distanceM),'#fff')
+ let n=Math.max(0,Math.round(remaining))
+ if(!j.light)return j.stopped?cue('go','Proceed','','#86ffbd'):cue('stop','Stop',n,'#ff877b')
  let c=colorAt(j)
- roadInfo(c+' · '+n+(c==='RED'?' · Wait '+Math.ceil(8-phase(j))+'s':c==='GREEN'?' · Proceed':' · Prepare to stop'),c==='RED'?'#ff9684':c==='GREEN'?'#8ff8bb':'#ffdb61')
+ cue(c,c+' light',n,c==='RED'?'#ff6658':c==='GREEN'?'#8ff8bb':'#ffdb61')
 }
 function resetApproach(){
  if(!driving||distanceM<1570)return
  distanceM=1570;lateral=1.92;truckYaw=steering=speed=parked=0
- keys={};touchKeys={};$('retryTurn').hidden=true
+ clearDrive();$('retryTurn').hidden=true
  cars=cars.filter(c=>c.dir<0||Math.abs(c.d-1570)>10)
 }
 function drive(dt){
@@ -1255,10 +1324,10 @@ function drive(dt){
  let top=25+3*co.kit[0],v=Math.abs(speed),sign=Math.sign(speed)
  let shoulder=distanceM<1593&&Math.abs(lateral)>3.12
  let drag=shoulder&&v>10+2*co.kit[1]?7:0
- if(braking||gas&&reverse)speed=sign*Math.max(0,v-14*dt)
+ if(braking||gas&&reverse)speed=sign*Math.max(0,v-18*dt)
  else if(reverse)speed=Math.max(-5,speed-dt*(speed>0?12:4))
  else if(gas)speed=Math.min(top,speed+dt*(speed<0?10:6+co.kit[0]-drag))
- else speed=sign*Math.max(0,v-dt*(2.6+drag))
+ else speed=sign*Math.max(0,v-dt*((v<6?7:3.8)+drag))
 
  let travel=speed*dt
  let curvature=steering*Math.min(.145,.94/Math.max(1,Math.abs(speed)))
@@ -1267,7 +1336,7 @@ function drive(dt){
  let bend=(direction(distanceM+1)-direction(distanceM-1))/2
  let along=travel*cos(mid-direction(distanceM))/(1-lateral*bend)
  let next=distanceM+along,side=lateral+travel*sin(mid-direction(distanceM+along/2))
- let hint='W drive · S brake · A/D steer · R reverse'
+
  // Contact stops motion. There is no speed matching or evasive steering.
  let blocked=next<0||next>1698||side< -3.57||side>34
  if(side>3.57){
@@ -1285,7 +1354,7 @@ function drive(dt){
     Math.hypot(next-d,side-x)<Math.hypot(distanceM-d,lateral-x))blocked=true
  }
  if(blocked){
-  speed=0;hint='Blocked · Back away or steer clear'
+  speed=0
  }else{
   checkRules(distanceM,next)
   distanceM=next;lateral=side;truckYaw+=yawStep;wheelTravel+=travel
@@ -1294,38 +1363,70 @@ function drive(dt){
  let aligned=Math.abs(distanceM-dock)<=2.65
  let inside=inLot&&aligned&&lateral>=29.7&&lateral<=33.25
  if(inside&&Math.abs(speed)<.12)parked+=dt;else parked=0
- if(!inLot){
-  if(distanceM<1510)approach()
-  else if(distanceM<1594)roadInfo('Market → '+Math.ceil(1594-distanceM)+' m · Brake before turning','#ffe482')
-  else if(distanceM<=1616)roadInfo('Market → Hold D to turn · Release to straighten','#ffe482')
-  else roadInfo('Passed market · Reverse or retry turn','#ffda86')
- }else if(!aligned)roadInfo('Line up with the yellow bay','#ffda86')
- else if(lateral<29.7)roadInfo('Cargo bay · '+Math.ceil(29.7-lateral)+' m','#ffda86')
- else if(lateral>33.25)roadInfo('Back into the markings · R','#ffda86')
- else roadInfo(parked?'Unloading…':'Brake and stop · S or ▼','#9affbc')
- $('retryTurn').hidden=distanceM<1570
- $('backUp').hidden=false
- $('trip').textContent=Math.round(Math.abs(speed)*2.23694)+' mph　·　'+(inLot?'Loading lot':(distanceM/mile).toFixed(2)+' mi')
- $('bar').style.width=Math.min(100,distanceM/mile*100)+'%'
- $('hint').textContent=hint
+instruments(inLot,aligned,blocked)
+$('retryTurn').hidden=distanceM<1570
+$('bar').style.width=Math.min(100,distanceM/mile*100)+'%'
  renderDrive()
  if(parked>=.8)endDrive(true)
 }
 function endDrive(arrived=false){
  if(!driving)return
- driving=false;keys={};touchKeys={};document.body.classList.remove('driving')
+ driving=false;clearDrive();document.body.classList.remove('driving')
  for(let [buf] of chunks.values())gl.deleteBuffer(buf)
  chunks.clear();canvas.style.background='linear-gradient('+area()[5].split(' ')[0]+','+area()[5].split(' ')[1]+' 42%,#ddcba3)';draw()
  if(!arrived){msg('Cooler saved · Trip restarts at the river');return}
- let reward=valueOfCatch();s.trips++;s.coins+=reward;co.sales+=reward;co.haulTime=0;s.cooler=[];hud()
- show('Fish market','<p>'+routes[s.region]+' · Cargo unloaded</p><p>Traffic fines paid · '+fines+' coins</p><h3>+'+reward+' coins</h3><p>You sold your catch. Your cooler is empty and ready for the next trip.</p><button class=gold onclick="panel.close()">Back to '+area()[1]+'</button>')
+ let before=s.coins,reward=valueOfCatch();s.trips++;s.coins+=reward;co.sales+=reward;co.haulTime=0;s.cooler=[];hud()
+ show('Fish market','<p>'+routes[s.region]+' · Cargo unloaded</p><p>Starting balance · '+tripStart+'<br>Guide income · +'+(before-tripStart+fines)+'<br>Traffic fines · −'+fines+'<br>Before unloading · '+before+'<br>Market sale · +'+reward+'</p><h3>Balance · '+s.coins+' coins</h3><p>You sold your catch. Your cooler is empty and ready for the next trip.</p><button class=gold onclick="panel.close()">Back to '+area()[1]+'</button>')
 }
-for(let button of document.querySelectorAll('[data-key]')){
+const heldPointers=new Map(),pedals=[...document.querySelectorAll('[data-key]')]
+const throttle=['KeyW','ArrowUp','KeyR'],stops=['KeyS','ArrowDown','Space']
+function clearDrive(){
+ keys={};touchKeys={};heldPointers.clear();speed=steering=0;braking=false
+}
+function engage(code){
+ if(stops.includes(code)){
+  for(let k of throttle){delete keys[k];delete touchKeys[k]}
+  for(let [id,k] of heldPointers)if(throttle.includes(k))heldPointers.delete(id)
+ }else if(throttle.includes(code)&&stops.some(k=>keys[k]||touchKeys[k]))return false
+ return true
+}
+function driveKey(e){
+ if(e.metaKey||e.ctrlKey||e.altKey){clearDrive();return}
+ if(![...throttle,...stops,'KeyA','KeyD','ArrowLeft','ArrowRight','KeyT','Escape'].includes(e.code))return
+ e.preventDefault()
+ if(e.repeat)return
+ if(e.code==='KeyT')return resetApproach()
+ if(e.code==='Escape')return endDrive()
+ if(engage(e.code))keys[e.code]=true
+}
+function lift(e){
+ let k=heldPointers.get(e.pointerId)
+ if(!k)return
+ heldPointers.delete(e.pointerId)
+ if(![...heldPointers.values()].includes(k))delete touchKeys[k]
+}
+for(let button of pedals){
  let k=button.dataset.key
- button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);touchKeys[k]=true}
- button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>delete touchKeys[k]
+ button.onpointerdown=e=>{
+  e.preventDefault();lift(e)
+  if(!driving||e.button!==0||!engage(k))return
+  try{button.setPointerCapture(e.pointerId)}catch{return}
+  heldPointers.set(e.pointerId,k);touchKeys[k]=true
+ }
+ button.onlostpointercapture=button.onpointerup=button.onpointercancel=lift
+ button.onpointerleave=lift
  button.oncontextmenu=e=>e.preventDefault()
 }
+for(let event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,lift,true)
+window.addEventListener('pointermove',e=>{
+ let k=heldPointers.get(e.pointerId)
+ if(!k)return
+ let box=pedals.find(b=>b.dataset.key===k).getBoundingClientRect()
+ if(!e.buttons||e.clientX<box.left-8||e.clientX>box.right+8||e.clientY<box.top-8||e.clientY>box.bottom+8)lift(e)
+},true)
+for(let event of ['pagehide','pageshow','visibilitychange','contextmenu','dragstart','pointerlockchange'])window.addEventListener(event,()=>{if(driving)clearDrive()},true)
+window.addEventListener('selectstart',e=>{if(!e.target.closest?.('input,textarea'))e.preventDefault()})
+window.addEventListener('keydown',e=>{if(driving&&e.key==='Meta')clearDrive()},true)
 
 function ui(label,tip){btn.textContent=label;$('tip').textContent=tip;btn.style.background=mode==='bite'?'#95ffb7':''}
 function reset(){held=false;mode='idle';meter.hidden=true;ui('Hold to cast','Tap the water to aim · Hold to cast')}
@@ -1416,16 +1517,16 @@ window.onkeydown=e=>{
  if(!running||panel.open)return
  if(office){if(e.code==='Escape')leaveHQ();return}
  if(!driving&&e.code==='KeyH'){companyHome();return}
+ if(driving){driveKey(e);return}
  keys[e.code]=true
- if(driving){e.preventDefault();if(e.code==='KeyT'&&!e.repeat)resetApproach();if(e.code==='Escape')endDrive();return}
  if(e.code==='Space'){e.preventDefault();if(!e.repeat)press()}
  if(e.code==='KeyC'&&!e.repeat)customize()
  if(e.code==='KeyR'&&mode==='idle'){yaw=0;pitch=.225;zoom=5.4;manual=false}
 }
-window.onkeyup=e=>{delete keys[e.code];if(e.code==='Space')release()}
-window.onblur=()=>{keys={};touchKeys={};speed=0;joy=[0,0];drag=null;release()}
+window.onkeyup=e=>{delete keys[e.code];if(!driving&&e.code==='Space')release()}
+window.onblur=()=>{clearDrive();joy=[0,0];drag=null;release()}
 canvas.onpointerdown=e=>{
- if(driving)return; if(mode==='bite'){press();release();return}
+ if(driving){e.preventDefault();clearDrive();return} if(mode==='bite'){press();release();return}
  if(mode!=='idle')return
  canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:yaw,b:pitch,moved:false}
 }
@@ -1445,6 +1546,7 @@ pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))stick(e)}
 pad.onlostpointercapture=()=>{joy=[0,0];pad.firstChild.style.transform=''}
 let last=performance.now()
 function loop(now){
+ if(driving&&now-last>600)clearDrive()
  let dt=Math.min(.05,(now-last)/1000);last=now
  if(office){time+=dt;draw()}else if(driving){time+=dt;drive(dt)}else if(!panel.open){move(dt);tick(dt);draw()}else if(editor)draw()
  requestAnimationFrame(loop)
